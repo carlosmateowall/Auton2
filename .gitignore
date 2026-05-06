@@ -1,0 +1,42 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+*.swp
+*.swo
+
+# Windows
+Thumbs.db
+*.bak
+
+# IDE
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+# Node (se usar npm)
+node_modules/
+npm-debug.log
+package-lock.json
+yarn.lock
+
+# Vercel
+.vercel
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Build/Output
+dist/
+build/
+out/
+
+# Logs
+*.log
+logs/
+
+# OS-specific
+.directory

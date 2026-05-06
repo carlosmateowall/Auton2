@@ -1,0 +1,1819 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Auton · Automação de processos para empresas</title>
+<meta name="description" content="A Auton automatiza os processos da sua empresa para reduzir trabalho manual, acelerar atendimento e dar visibilidade total da operação. Diagnóstico gratuito." />
+
+<!-- Open Graph -->
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Auton · Automação de processos para empresas" />
+<meta property="og:description" content="Reduza o trabalho manual da sua equipe, acelere o atendimento e tenha visibilidade total da operação. Automação sob medida para o seu processo." />
+<meta property="og:locale" content="pt_BR" />
+<meta name="theme-color" content="#0E0A18" />
+
+<!-- Favicon (inline SVG, sem dependências) -->
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='6' y='6' width='16' height='16' rx='2' fill='%239B7FE8'/%3E%3Crect x='42' y='6' width='16' height='16' rx='2' fill='%239B7FE8' fill-opacity='0.25'/%3E%3Crect x='6' y='42' width='16' height='16' rx='2' fill='%239B7FE8' fill-opacity='0.25'/%3E%3Crect x='42' y='42' width='16' height='16' rx='2' fill='%239B7FE8'/%3E%3C/svg%3E" />
+
+<!-- Schema.org Organization -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "name": "Auton",
+  "description": "Automação de processos com IA para empresas brasileiras",
+  "email": "Autoncy@gmail.com",
+  "telephone": "+55-61-98236-5437",
+  "areaServed": "BR",
+  "address": { "@type": "PostalAddress", "addressCountry": "BR" }
+}
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+:root {
+  --noite: #0E0A18;
+  --bg: #14102A;
+  --panel: #1A1430;
+  --panel-2: #20183A;
+  --purple: #9B7FE8;
+  --purple-dim: #7F77DD;
+  --lilac: #CECBF6;
+  --mist: #EEEDFE;
+  --white: #FFFFFF;
+  --muted: #8C86B8;
+  --border: rgba(206, 203, 246, 0.08);
+  --border-strong: rgba(206, 203, 246, 0.18);
+  --green: #5BFFA0;
+  --display: 'Bricolage Grotesque', sans-serif;
+  --body: 'Bricolage Grotesque', sans-serif;
+  --mono: 'IBM Plex Mono', monospace;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+*::selection { background: var(--purple); color: var(--noite); }
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 100px;
+  -webkit-font-smoothing: antialiased;
+}
+body {
+  background: var(--noite);
+  color: var(--lilac);
+  font-family: var(--body);
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 1.6;
+  overflow-x: hidden;
+  position: relative;
+  min-height: 100vh;
+}
+
+img, svg { display: block; max-width: 100%; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; cursor: pointer; }
+
+/* Skip link */
+.skip-link {
+  position: absolute;
+  top: -100px; left: 16px;
+  background: var(--purple); color: var(--noite);
+  padding: 10px 16px; border-radius: 6px;
+  font-weight: 600; z-index: 9999;
+  transition: top 0.2s;
+}
+.skip-link:focus { top: 16px; }
+
+/* ---- Backgrounds ---- */
+.bg-aurora {
+  position: fixed; inset: 0; pointer-events: none; z-index: -2;
+  background:
+    radial-gradient(70% 50% at 80% -10%, rgba(155,127,232,0.10), transparent 60%),
+    radial-gradient(60% 50% at 10% 30%, rgba(127,119,221,0.06), transparent 60%);
+}
+.bg-grid {
+  position: fixed; inset: 0; pointer-events: none; z-index: -1;
+  background-image:
+    linear-gradient(rgba(206,203,246,0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(206,203,246,0.025) 1px, transparent 1px);
+  background-size: 96px 96px;
+  mask-image: radial-gradient(ellipse at 50% 0%, rgba(0,0,0,0.7) 0%, transparent 70%);
+  -webkit-mask-image: radial-gradient(ellipse at 50% 0%, rgba(0,0,0,0.7) 0%, transparent 70%);
+}
+
+/* ---- Layout ---- */
+.container { width: 100%; max-width: 1280px; margin: 0 auto; padding: 0 32px; }
+@media (max-width: 720px) { .container { padding: 0 20px; } }
+
+/* ---- Logo ---- */
+.logo { display: inline-flex; align-items: center; gap: 12px; }
+.logo svg { width: 26px; height: 26px; }
+.logo .wordmark {
+  font-family: var(--display); font-weight: 700;
+  font-size: 18px; letter-spacing: 0.02em; color: var(--mist);
+}
+
+/* ---- Nav ---- */
+.nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  padding: 18px 0;
+  transition: background 0.3s ease, backdrop-filter 0.3s ease, border-color 0.3s ease;
+  border-bottom: 1px solid transparent;
+}
+.nav.scrolled {
+  background: rgba(14, 10, 24, 0.72);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  border-bottom-color: var(--border);
+}
+.nav__progress {
+  position: absolute;
+  bottom: -1px; left: 0;
+  height: 1px;
+  background: linear-gradient(90deg, var(--purple), var(--lilac));
+  width: 0%;
+  transition: width 0.1s linear;
+}
+.nav__inner { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+.nav__center {
+  display: flex; align-items: center; gap: 32px;
+  font-size: 14px; font-weight: 500; color: var(--lilac);
+}
+.nav__center a { transition: color 0.2s; }
+.nav__center a:hover { color: var(--white); }
+.nav__right { display: flex; align-items: center; gap: 14px; }
+.dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 0 0 rgba(91, 255, 160, 0.5);
+  animation: pulse 2.4s ease-out infinite;
+}
+@keyframes pulse {
+  0%   { box-shadow: 0 0 0 0 rgba(91, 255, 160, 0.5); }
+  70%  { box-shadow: 0 0 0 7px rgba(91, 255, 160, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(91, 255, 160, 0); }
+}
+.nav__status {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-family: var(--mono); font-size: 11px; letter-spacing: 0.06em;
+  color: var(--muted); padding: 6px 12px;
+  border: 1px solid var(--border); border-radius: 999px;
+}
+.nav__hamb {
+  display: none;
+  background: none; border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  width: 38px; height: 38px;
+  align-items: center; justify-content: center;
+  color: var(--mist);
+}
+.nav__hamb svg { width: 20px; height: 20px; }
+@media (max-width: 900px) {
+  .nav__center { display: none; }
+  .nav__hamb { display: inline-flex; }
+  .nav__cta-text { display: none; }
+}
+@media (max-width: 640px) { .nav__status { display: none; } }
+
+/* Mobile menu drawer */
+.mobile-menu {
+  position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(14, 10, 24, 0.96);
+  backdrop-filter: blur(20px);
+  z-index: 99;
+  padding: 100px 32px 48px;
+  display: flex; flex-direction: column;
+  transform: translateY(-100%);
+  transition: transform 0.3s cubic-bezier(0.2,0.8,0.2,1);
+}
+.mobile-menu.open { transform: translateY(0); }
+.mobile-menu a {
+  font-family: var(--display); font-weight: 600;
+  font-size: 32px; padding: 18px 0;
+  color: var(--mist);
+  border-bottom: 1px solid var(--border);
+}
+.mobile-menu .btn { margin-top: 32px; justify-content: center; }
+
+/* ---- Buttons ---- */
+.btn {
+  display: inline-flex; align-items: center; gap: 10px;
+  font-family: var(--body); font-size: 14px; font-weight: 600;
+  padding: 12px 22px; border-radius: 8px;
+  transition: all 0.25s cubic-bezier(0.2, 0.7, 0.2, 1);
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+.btn--primary {
+  background: var(--purple); color: var(--noite); border-color: var(--purple);
+}
+.btn--primary:hover {
+  background: var(--mist); border-color: var(--mist);
+  transform: translateY(-1px);
+  box-shadow: 0 10px 30px -8px rgba(155,127,232,0.5);
+}
+.btn--ghost {
+  background: transparent; color: var(--mist); border-color: var(--border-strong);
+}
+.btn--ghost:hover { border-color: var(--lilac); background: rgba(206,203,246,0.04); }
+.btn--lg { padding: 16px 28px; font-size: 15px; border-radius: 10px; }
+.btn .arrow { transition: transform 0.25s; display: inline-flex; }
+.btn:hover .arrow { transform: translateX(3px); }
+.btn:disabled { opacity: 0.6; cursor: progress; }
+
+/* ---- Section base ---- */
+.section { position: relative; padding: 130px 0; }
+@media (max-width: 720px) { .section { padding: 80px 0; } }
+.section--alt { background: linear-gradient(180deg, transparent, rgba(155,127,232,0.025) 30%, rgba(155,127,232,0.025) 70%, transparent); }
+
+.section-divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent 0%, var(--border-strong) 50%, transparent 100%);
+}
+
+.eyebrow {
+  display: inline-flex; align-items: center; gap: 10px;
+  font-family: var(--mono); font-size: 12px; letter-spacing: 0.10em;
+  text-transform: uppercase; color: var(--purple);
+  margin-bottom: 20px;
+}
+.eyebrow::before { content: ""; width: 24px; height: 1px; background: var(--purple); }
+
+.section__title {
+  font-family: var(--display); font-weight: 600;
+  font-size: clamp(38px, 5vw, 64px);
+  line-height: 1.05; letter-spacing: -0.02em;
+  color: var(--mist); max-width: 22ch;
+}
+.section__sub {
+  margin-top: 20px;
+  font-size: clamp(16px, 1.3vw, 18px);
+  color: var(--muted); max-width: 56ch; line-height: 1.6;
+}
+.section__head { margin-bottom: 64px; }
+
+/* ---- HERO ---- */
+.hero {
+  position: relative;
+  min-height: 100vh;
+  padding: 130px 0 70px;
+  display: flex; align-items: center;
+  overflow: hidden;
+}
+.hero__inner {
+  position: relative; z-index: 2;
+  display: grid; grid-template-columns: 1fr; gap: 48px;
+  align-items: center;
+}
+@media (min-width: 980px) {
+  .hero__inner { grid-template-columns: 1.15fr 1fr; gap: 60px; }
+}
+.hero__copy { max-width: 760px; }
+.hero__pre {
+  display: inline-flex; align-items: center; gap: 12px;
+  font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em;
+  color: var(--lilac);
+  padding: 8px 14px;
+  border: 1px solid var(--border); border-radius: 999px;
+  background: rgba(155,127,232,0.05);
+  margin-bottom: 32px;
+  text-transform: uppercase;
+}
+.hero__pre .ico {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--purple);
+  box-shadow: 0 0 10px var(--purple);
+}
+.hero__pre-divider {
+  width: 1px; height: 12px; background: var(--border-strong);
+}
+.hero__title {
+  font-family: var(--display); font-weight: 600;
+  font-size: clamp(44px, 6.5vw, 84px);
+  line-height: 1.0; letter-spacing: -0.025em;
+  color: var(--mist);
+}
+.hero__title .accent {
+  background: linear-gradient(180deg, var(--purple) 0%, var(--lilac) 100%);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent;
+  font-style: italic; font-weight: 500;
+}
+.hero__sub {
+  margin-top: 26px;
+  font-size: clamp(16px, 1.3vw, 19px);
+  color: var(--lilac); line-height: 1.55; max-width: 56ch;
+}
+.hero__sub strong { color: var(--mist); font-weight: 500; }
+.hero__ctas { display: flex; gap: 12px; margin-top: 36px; flex-wrap: wrap; }
+.hero__sig {
+  margin-top: 48px; display: flex; gap: 28px; flex-wrap: wrap;
+  font-size: 13px; color: var(--muted);
+}
+.hero__sig-item { display: flex; align-items: center; gap: 10px; }
+.hero__sig-item svg { width: 16px; height: 16px; color: var(--purple); flex-shrink: 0; }
+
+/* ===== HERO LIVE FEED ===== */
+.feed-card {
+  position: relative;
+  background:
+    radial-gradient(600px 200px at 50% 0%, rgba(155,127,232,0.18), transparent 60%),
+    var(--panel);
+  border: 1px solid var(--border-strong);
+  border-radius: 16px;
+  padding: 0;
+  overflow: hidden;
+  box-shadow: 0 30px 80px -30px rgba(0,0,0,0.6), 0 0 0 1px rgba(155,127,232,0.05);
+}
+.feed-card::before {
+  content: "";
+  position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--purple) 50%, transparent);
+}
+.feed-card__head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+  font-family: var(--mono); font-size: 11px;
+  color: var(--muted); letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.feed-card__title {
+  display: flex; align-items: center; gap: 10px;
+  color: var(--lilac);
+}
+.feed-card__title .live-dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 8px var(--green);
+  animation: pulse 2.4s ease-out infinite;
+}
+.feed-card__counter { color: var(--muted); }
+
+.feed-list {
+  padding: 8px 0;
+  height: 380px;
+  overflow: hidden;
+  position: relative;
+  mask-image: linear-gradient(180deg, transparent 0%, #000 12%, #000 88%, transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 12%, #000 88%, transparent 100%);
+}
+.feed-list ul {
+  list-style: none;
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  display: flex; flex-direction: column;
+  animation: feedScroll 30s linear infinite;
+}
+@keyframes feedScroll {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(-50%); }
+}
+.feed-row {
+  padding: 14px 20px;
+  display: grid;
+  grid-template-columns: 64px 22px 1fr;
+  gap: 12px;
+  align-items: center;
+  border-bottom: 1px dashed rgba(206,203,246,0.05);
+  font-size: 14px;
+}
+.feed-row__time {
+  font-family: var(--mono); font-size: 11px;
+  color: var(--muted); letter-spacing: 0.04em;
+}
+.feed-row__icon {
+  width: 22px; height: 22px;
+  border-radius: 6px;
+  display: inline-flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.feed-row__icon svg { width: 13px; height: 13px; }
+.feed-row__icon--in  { background: rgba(155,127,232,0.18); color: var(--purple); }
+.feed-row__icon--ok  { background: rgba(91,255,160,0.10);  color: var(--green); }
+.feed-row__icon--out { background: rgba(206,203,246,0.10); color: var(--lilac); }
+.feed-row__text { color: var(--mist); line-height: 1.4; }
+.feed-row__text .tag {
+  font-family: var(--mono); font-size: 11px;
+  color: var(--purple); margin-left: 4px;
+}
+.feed-row__text strong { color: var(--white); font-weight: 600; }
+
+.feed-card__foot {
+  padding: 14px 20px;
+  border-top: 1px solid var(--border);
+  display: flex; justify-content: space-between; align-items: center;
+  font-family: var(--mono); font-size: 11px;
+  color: var(--muted); letter-spacing: 0.06em;
+}
+.feed-card__foot strong { color: var(--lilac); font-weight: 500; }
+.feed-card__channels {
+  display: flex; gap: 8px;
+}
+.feed-card__channels span {
+  padding: 3px 8px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font-size: 10px;
+}
+
+@media (max-width: 980px) {
+  .feed-card { max-width: 540px; margin: 0 auto; }
+  .feed-list { height: 320px; }
+}
+@media (max-width: 540px) {
+  .feed-row { grid-template-columns: 56px 22px 1fr; padding: 12px 16px; }
+  .feed-row__time { font-size: 10px; }
+  .feed-row__text { font-size: 13px; }
+  .feed-card__head, .feed-card__foot { padding: 14px 16px; }
+}
+
+/* ---- PAIN ---- */
+.pain__grid {
+  display: grid; grid-template-columns: repeat(2, 1fr);
+  gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+  border-radius: 12px; overflow: hidden;
+}
+.pain__item {
+  background: var(--bg);
+  padding: 36px;
+  display: flex; flex-direction: column; gap: 16px;
+  transition: background 0.3s;
+}
+.pain__item:hover { background: rgba(155,127,232,0.04); }
+.pain__num {
+  font-family: var(--mono); font-size: 12px;
+  color: var(--purple); letter-spacing: 0.06em;
+}
+.pain__q {
+  font-family: var(--display); font-weight: 500;
+  font-size: clamp(22px, 2.4vw, 28px);
+  line-height: 1.2; color: var(--mist);
+  letter-spacing: -0.01em;
+}
+.pain__desc { color: var(--muted); font-size: 15px; line-height: 1.6; }
+@media (max-width: 720px) {
+  .pain__grid { grid-template-columns: 1fr; }
+  .pain__item { padding: 28px; }
+}
+.pain__bridge {
+  margin-top: 60px; padding: 36px 40px;
+  border: 1px solid var(--border); border-radius: 12px;
+  background: linear-gradient(180deg, rgba(155,127,232,0.06), transparent);
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 28px; flex-wrap: wrap;
+}
+.pain__bridge p {
+  font-family: var(--display); font-weight: 500;
+  font-size: clamp(20px, 2vw, 24px);
+  color: var(--mist); letter-spacing: -0.01em;
+  max-width: 60ch; line-height: 1.4;
+}
+
+/* ---- WHY AUTON (3 PILARES) ---- */
+.why__grid {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+.pillar {
+  position: relative;
+  padding: 36px 32px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  border-radius: 12px;
+  display: flex; flex-direction: column; gap: 18px;
+  transition: border-color 0.3s, transform 0.3s, background 0.3s;
+}
+.pillar:hover {
+  border-color: var(--border-strong);
+  background: rgba(155,127,232,0.025);
+  transform: translateY(-3px);
+}
+.pillar__num {
+  font-family: var(--mono); font-size: 11px;
+  color: var(--purple); letter-spacing: 0.10em;
+}
+.pillar__icon {
+  width: 48px; height: 48px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: rgba(155,127,232,0.07);
+  display: inline-flex; align-items: center; justify-content: center;
+  color: var(--purple);
+}
+.pillar__icon svg { width: 24px; height: 24px; }
+.pillar__title {
+  font-family: var(--display); font-weight: 600;
+  font-size: 24px; line-height: 1.15;
+  letter-spacing: -0.01em; color: var(--mist);
+}
+.pillar__desc { color: var(--muted); font-size: 15px; line-height: 1.6; }
+@media (max-width: 900px) { .why__grid { grid-template-columns: 1fr; } }
+
+/* ---- SERVICES ---- */
+.services-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
+}
+.svc {
+  position: relative; padding: 32px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  border-radius: 12px;
+  transition: border-color 0.3s, transform 0.3s, background 0.3s;
+  display: flex; flex-direction: column; gap: 20px;
+  min-height: 280px;
+}
+.svc:hover {
+  border-color: var(--border-strong);
+  transform: translateY(-3px);
+  background: rgba(155,127,232,0.025);
+}
+.svc__icon-wrap {
+  width: 44px; height: 44px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  display: inline-flex; align-items: center; justify-content: center;
+  color: var(--purple);
+  background: rgba(155,127,232,0.06);
+}
+.svc__icon-wrap svg { width: 22px; height: 22px; }
+.svc__title {
+  font-family: var(--display); font-weight: 600;
+  font-size: 22px; letter-spacing: -0.01em;
+  color: var(--mist); line-height: 1.2;
+}
+.svc__desc { color: var(--muted); font-size: 15px; line-height: 1.6; flex: 1; }
+.svc__num {
+  font-family: var(--mono); font-size: 11px;
+  letter-spacing: 0.10em; color: var(--purple); opacity: 0.7;
+}
+@media (max-width: 920px) { .services-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 600px) {
+  .services-grid { grid-template-columns: 1fr; }
+  .svc { min-height: 0; padding: 28px; }
+}
+
+/* ---- PROCESS ---- */
+.process__grid {
+  position: relative;
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px;
+}
+.step {
+  position: relative;
+  padding: 32px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg);
+  transition: border-color 0.3s, background 0.3s;
+}
+.step:hover { border-color: var(--border-strong); background: rgba(155,127,232,0.025); }
+.step__head {
+  display: flex; align-items: center; gap: 14px; margin-bottom: 24px;
+}
+.step__num {
+  font-family: var(--display); font-weight: 600;
+  font-size: 14px; letter-spacing: 0.02em;
+  color: var(--noite); background: var(--purple);
+  width: 36px; height: 36px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.step__phase {
+  font-family: var(--mono); font-size: 11px;
+  color: var(--purple); letter-spacing: 0.10em;
+  text-transform: uppercase;
+}
+.step__title {
+  font-family: var(--display); font-weight: 600;
+  font-size: 24px; letter-spacing: -0.01em;
+  color: var(--mist); margin-bottom: 14px;
+}
+.step__desc { color: var(--muted); font-size: 15px; line-height: 1.6; }
+@media (max-width: 900px) { .process__grid { grid-template-columns: 1fr; } }
+
+/* ---- SECTORS ---- */
+.sectors__grid {
+  display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px;
+}
+.sector {
+  position: relative; padding: 36px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--panel);
+  transition: border-color 0.3s, background 0.3s;
+  display: flex; flex-direction: column; gap: 20px;
+}
+.sector:hover { border-color: var(--border-strong); background: var(--panel-2); }
+.sector__head {
+  display: flex; align-items: center; justify-content: space-between; gap: 14px;
+}
+.sector__name {
+  font-family: var(--display); font-weight: 600;
+  font-size: 22px; letter-spacing: -0.01em; color: var(--mist);
+}
+.sector__icon {
+  width: 40px; height: 40px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  display: inline-flex; align-items: center; justify-content: center;
+  color: var(--purple);
+  background: rgba(155,127,232,0.06);
+}
+.sector__pp {
+  display: grid; grid-template-columns: 1fr; gap: 14px; margin-top: 4px;
+}
+.sector__row {
+  display: flex; align-items: flex-start; gap: 14px;
+  padding: 14px 0;
+  border-top: 1px solid var(--border);
+}
+.sector__row:first-of-type { border-top: 1px solid transparent; padding-top: 4px; }
+.sector__row-label {
+  font-family: var(--mono); font-size: 10px;
+  letter-spacing: 0.08em; color: var(--purple);
+  text-transform: uppercase;
+  flex-shrink: 0; width: 86px; padding-top: 3px;
+}
+.sector__row-text { color: var(--lilac); font-size: 15px; line-height: 1.5; }
+.sector__row--solution .sector__row-text { color: var(--mist); }
+.sectors__note {
+  margin-top: 32px; text-align: center;
+  font-size: 14px; color: var(--muted);
+}
+.sectors__note strong { color: var(--lilac); font-weight: 500; }
+@media (max-width: 760px) {
+  .sectors__grid { grid-template-columns: 1fr; }
+  .sector { padding: 28px; }
+}
+
+/* ---- STATS ---- */
+.stats__wrap {
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: linear-gradient(180deg, rgba(155,127,232,0.04), transparent);
+  overflow: hidden;
+}
+.stats__grid {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+}
+.stat {
+  padding: 44px 28px;
+  border-right: 1px solid var(--border);
+}
+.stat:last-child { border-right: none; }
+.stat__num {
+  font-family: var(--display); font-weight: 600;
+  font-size: clamp(40px, 5vw, 60px);
+  line-height: 1; letter-spacing: -0.02em;
+  color: var(--mist); margin-bottom: 12px;
+  display: block;
+}
+.stat__num .unit { color: var(--purple); }
+.stat__label {
+  font-size: 14px; color: var(--muted); line-height: 1.45; max-width: 24ch;
+}
+.stats__foot {
+  border-top: 1px solid var(--border);
+  padding: 14px 28px;
+  font-family: var(--mono); font-size: 11px;
+  color: var(--muted); letter-spacing: 0.04em;
+  text-align: center;
+}
+@media (max-width: 900px) {
+  .stats__grid { grid-template-columns: repeat(2, 1fr); }
+  .stat:nth-child(2) { border-right: none; }
+  .stat:nth-child(1), .stat:nth-child(2) { border-bottom: 1px solid var(--border); }
+}
+@media (max-width: 540px) {
+  .stats__grid { grid-template-columns: 1fr; }
+  .stat { border-right: none; border-bottom: 1px solid var(--border); padding: 32px 24px; }
+  .stat:last-child { border-bottom: none; }
+}
+
+/* ---- FAQ ---- */
+.faq__grid {
+  display: grid; grid-template-columns: 1fr; gap: 0;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg);
+  overflow: hidden;
+}
+.faq__item { border-bottom: 1px solid var(--border); }
+.faq__item:last-child { border-bottom: none; }
+.faq__btn {
+  width: 100%; background: none; border: none;
+  color: var(--mist); padding: 22px 28px;
+  display: flex; align-items: center; justify-content: space-between; gap: 24px;
+  font-family: var(--display); font-weight: 500;
+  font-size: 17px; letter-spacing: -0.005em;
+  text-align: left;
+  transition: background 0.25s;
+}
+.faq__btn:hover { background: rgba(155,127,232,0.04); }
+.faq__btn .chev {
+  width: 22px; height: 22px; flex-shrink: 0;
+  transition: transform 0.3s; color: var(--purple);
+}
+.faq__item.open .faq__btn .chev { transform: rotate(180deg); }
+.faq__panel { max-height: 0; overflow: hidden; transition: max-height 0.4s ease; }
+.faq__panel-inner {
+  padding: 0 28px 22px;
+  color: var(--lilac); font-size: 15px;
+  line-height: 1.65; max-width: 78ch;
+}
+.faq__item.open .faq__panel { max-height: 400px; }
+
+/* ---- CONTACT ---- */
+.contact__wrap {
+  display: grid; grid-template-columns: 1fr;
+  gap: 48px; align-items: start;
+}
+@media (min-width: 900px) {
+  .contact__wrap { grid-template-columns: 1.05fr 1fr; gap: 64px; }
+}
+.contact__copy h2 { margin-bottom: 18px; }
+.contact__copy p {
+  color: var(--muted); font-size: 16px;
+  line-height: 1.65; margin-bottom: 28px; max-width: 50ch;
+}
+
+/* What you get checklist */
+.diag-list {
+  list-style: none;
+  margin: 24px 0 0;
+  padding: 0;
+  display: grid; gap: 12px;
+}
+.diag-list li {
+  display: flex; align-items: flex-start; gap: 12px;
+  font-size: 15px; color: var(--lilac);
+  line-height: 1.5;
+}
+.diag-list li svg {
+  width: 20px; height: 20px;
+  color: var(--green); flex-shrink: 0;
+  margin-top: 2px;
+}
+.diag-list li strong { color: var(--mist); font-weight: 600; }
+
+/* Founder card */
+.founder {
+  margin-top: 32px;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg);
+  display: flex; align-items: center; gap: 16px;
+}
+.founder__avatar {
+  width: 48px; height: 48px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--purple), var(--purple-dim));
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--display); font-weight: 700;
+  font-size: 18px; color: var(--noite);
+  flex-shrink: 0;
+}
+.founder__info { flex: 1; min-width: 0; }
+.founder__name {
+  font-family: var(--display); font-weight: 600;
+  font-size: 15px; color: var(--mist);
+  margin-bottom: 2px;
+}
+.founder__role { font-size: 13px; color: var(--muted); }
+.founder__quote {
+  font-size: 13px; color: var(--lilac);
+  font-style: italic; line-height: 1.4;
+}
+
+.contact__meta {
+  display: flex; flex-direction: column; gap: 14px;
+  margin-top: 24px; padding-top: 24px;
+  border-top: 1px solid var(--border);
+}
+.contact__meta-row {
+  display: flex; align-items: center; gap: 14px;
+  font-size: 14px; color: var(--lilac);
+}
+.contact__meta-row svg {
+  width: 16px; height: 16px; color: var(--purple); flex-shrink: 0;
+}
+.contact__meta-row a:hover { color: var(--white); }
+
+/* Form */
+.contact__form {
+  position: relative; padding: 36px;
+  border: 1px solid var(--border-strong);
+  border-radius: 16px;
+  background:
+    radial-gradient(600px 200px at 50% -20%, rgba(155,127,232,0.20), transparent 60%),
+    var(--bg);
+  overflow: hidden;
+}
+.contact__form::before {
+  content: ""; position: absolute;
+  top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--purple) 50%, transparent);
+  box-shadow: 0 0 30px var(--purple);
+}
+.contact__form-head {
+  margin-bottom: 24px;
+}
+.contact__form-head h3 {
+  font-family: var(--display); font-weight: 600;
+  font-size: 22px; color: var(--mist);
+  letter-spacing: -0.01em; margin-bottom: 6px;
+}
+.contact__form-head p {
+  font-size: 13px; color: var(--muted); margin: 0;
+}
+.field { margin-bottom: 14px; }
+.field label {
+  display: block;
+  font-family: var(--mono); font-size: 11px;
+  letter-spacing: 0.06em; color: var(--muted);
+  margin-bottom: 8px; text-transform: uppercase;
+}
+.field input, .field textarea, .field select {
+  width: 100%;
+  background: rgba(14,10,24,0.6);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px 14px;
+  color: var(--mist);
+  font-family: var(--body); font-size: 15px;
+  transition: border-color 0.2s, background 0.2s;
+  appearance: none;
+  -webkit-appearance: none;
+}
+.field select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%238C86B8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 14px center;
+  padding-right: 36px;
+}
+.field input:focus, .field textarea:focus, .field select:focus {
+  outline: none; border-color: var(--purple);
+  background: rgba(14,10,24,0.85);
+}
+.field input::placeholder, .field textarea::placeholder { color: var(--muted); opacity: 0.7; }
+.field textarea { resize: vertical; min-height: 88px; }
+.field--error input, .field--error textarea, .field--error select { border-color: #F07676; }
+.field__error {
+  display: none; font-size: 12px; color: #F07676; margin-top: 6px;
+}
+.field--error .field__error { display: block; }
+
+.contact__submit {
+  width: 100%; margin-top: 8px;
+  justify-content: center; padding: 14px 24px;
+}
+.contact__submit .spinner {
+  width: 16px; height: 16px;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  display: none;
+}
+.contact__submit.loading .spinner { display: inline-block; }
+.contact__submit.loading .arrow { display: none; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.contact__or {
+  margin-top: 16px;
+  text-align: center; font-size: 13px; color: var(--muted);
+}
+.contact__or a { color: var(--lilac); border-bottom: 1px dashed var(--border-strong); }
+.contact__or a:hover { color: var(--white); border-bottom-color: var(--purple); }
+
+.contact__success {
+  display: none;
+  margin-top: 14px; padding: 14px 16px;
+  border: 1px solid rgba(91,255,160,0.3);
+  background: rgba(91,255,160,0.06);
+  border-radius: 8px;
+  font-size: 14px; color: var(--green);
+  text-align: center;
+}
+.contact__success.show { display: block; animation: fadeUp 0.4s ease; }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(6px);} to { opacity: 1; transform: translateY(0);} }
+
+@media (max-width: 720px) { .contact__form { padding: 28px; } }
+
+/* ---- Footer ---- */
+.footer {
+  border-top: 1px solid var(--border);
+  padding: 36px 0;
+  margin-top: 60px;
+}
+.footer__inner {
+  display: flex; justify-content: space-between; align-items: center;
+  gap: 16px; flex-wrap: wrap;
+}
+.footer__copy {
+  font-family: var(--mono); font-size: 12px;
+  color: var(--muted); letter-spacing: 0.02em;
+}
+.footer__links {
+  display: flex; gap: 24px; font-size: 13px; color: var(--muted);
+}
+.footer__links a:hover { color: var(--lilac); }
+
+/* ---- Reveal ---- */
+.reveal {
+  opacity: 0; transform: translateY(20px);
+  transition: opacity 0.7s cubic-bezier(0.2,0.8,0.2,1), transform 0.7s cubic-bezier(0.2,0.8,0.2,1);
+}
+.reveal.in { opacity: 1; transform: translateY(0); }
+.reveal--d1.in { transition-delay: 0.06s; }
+.reveal--d2.in { transition-delay: 0.12s; }
+.reveal--d3.in { transition-delay: 0.18s; }
+.reveal--d4.in { transition-delay: 0.24s; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+  .feed-list ul { animation: none; }
+}
+</style>
+</head>
+<body>
+
+<a class="skip-link" href="#main">Pular para o conteúdo</a>
+
+<!-- Backgrounds -->
+<div class="bg-aurora" aria-hidden="true"></div>
+<div class="bg-grid" aria-hidden="true"></div>
+
+<!-- Reusable Logo SVG -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="auton-logo" viewBox="0 0 64 64">
+      <line x1="22" y1="14" x2="42" y2="14" stroke="#CECBF6" stroke-width="2" stroke-linecap="round"/>
+      <line x1="14" y1="22" x2="14" y2="42" stroke="#CECBF6" stroke-width="2" stroke-linecap="round"/>
+      <line x1="50" y1="22" x2="50" y2="42" stroke="#CECBF6" stroke-width="2" stroke-linecap="round"/>
+      <line x1="22" y1="50" x2="42" y2="50" stroke="#CECBF6" stroke-width="2" stroke-linecap="round"/>
+      <rect x="6"  y="6"  width="16" height="16" rx="2" fill="#9B7FE8"/>
+      <rect x="42" y="6"  width="16" height="16" rx="2" fill="#9B7FE8" fill-opacity="0.25"/>
+      <rect x="6"  y="42" width="16" height="16" rx="2" fill="#9B7FE8" fill-opacity="0.25"/>
+      <rect x="42" y="42" width="16" height="16" rx="2" fill="#9B7FE8"/>
+    </symbol>
+  </defs>
+</svg>
+
+<!-- ============== NAV ============== -->
+<header class="nav" id="nav">
+  <div class="container nav__inner">
+    <a href="#top" class="logo" aria-label="Auton, voltar ao início">
+      <svg aria-hidden="true"><use href="#auton-logo"/></svg>
+      <span class="wordmark">Auton</span>
+    </a>
+    <nav class="nav__center" aria-label="Principal">
+      <a href="#dores">Dores</a>
+      <a href="#por-que">Por que Auton</a>
+      <a href="#solucao">Soluções</a>
+      <a href="#processo">Processo</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <div class="nav__right">
+      <span class="nav__status"><span class="dot"></span> Atendendo agora</span>
+      <a class="btn btn--primary" href="#contato"><span class="nav__cta-text">Diagnóstico gratuito</span><span class="arrow" aria-hidden="true">&rarr;</span></a>
+      <button class="nav__hamb" id="hambBtn" aria-label="Abrir menu" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="nav__progress" id="navProgress"></div>
+</header>
+
+<!-- Mobile menu -->
+<div class="mobile-menu" id="mobileMenu" aria-hidden="true">
+  <a href="#dores">Dores</a>
+  <a href="#por-que">Por que Auton</a>
+  <a href="#solucao">Soluções</a>
+  <a href="#processo">Processo</a>
+  <a href="#setores">Setores</a>
+  <a href="#faq">FAQ</a>
+  <a class="btn btn--primary btn--lg" href="#contato">Diagnóstico gratuito <span class="arrow" aria-hidden="true">&rarr;</span></a>
+</div>
+
+<main id="main">
+
+<!-- ============== HERO ============== -->
+<section class="hero" id="top">
+  <div class="container hero__inner">
+    <div class="hero__copy">
+      <span class="hero__pre">
+        <span class="ico"></span> Automação sob medida
+        <span class="hero__pre-divider"></span> IA aplicada ao processo
+      </span>
+      <h1 class="hero__title">
+        Seu negócio<br/>
+        no piloto<br/>
+        <span class="accent">automático.</span>
+      </h1>
+      <p class="hero__sub">A Auton constrói automações sob medida que <strong>respondem clientes em segundos, conectam suas ferramentas e tiram tarefas repetitivas do seu time.</strong> Você foca em crescer. O resto roda sozinho.</p>
+      <div class="hero__ctas">
+        <a class="btn btn--primary btn--lg" href="#contato">Pedir diagnóstico gratuito <span class="arrow" aria-hidden="true">&rarr;</span></a>
+        <a class="btn btn--ghost btn--lg" href="#dores">Ver onde a gente entra</a>
+      </div>
+      <div class="hero__sig">
+        <span class="hero__sig-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
+          Primeira automação no ar em semanas
+        </span>
+        <span class="hero__sig-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
+          Você fala direto com quem constrói
+        </span>
+        <span class="hero__sig-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
+          Suporte contínuo após a entrega
+        </span>
+      </div>
+    </div>
+
+    <!-- ===== Live Feed Card ===== -->
+    <div class="hero__visual" aria-hidden="true">
+      <div class="feed-card">
+        <div class="feed-card__head">
+          <span class="feed-card__title">
+            <span class="live-dot"></span> Auton · operação ao vivo
+          </span>
+          <span class="feed-card__counter">EVENTOS / 24H</span>
+        </div>
+
+        <div class="feed-list">
+          <ul id="feedTrack">
+            <!-- 8 unique items, doubled in JS for seamless loop -->
+            <li class="feed-row">
+              <span class="feed-row__time">09:14:22</span>
+              <span class="feed-row__icon feed-row__icon--in">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5z"/></svg>
+              </span>
+              <span class="feed-row__text">Mensagem recebida no WhatsApp <span class="tag">+55 11</span></span>
+            </li>
+            <li class="feed-row">
+              <span class="feed-row__time">09:14:23</span>
+              <span class="feed-row__icon feed-row__icon--ok">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              </span>
+              <span class="feed-row__text">Lead classificado: <strong>alta intenção</strong></span>
+            </li>
+            <li class="feed-row">
+              <span class="feed-row__time">09:14:24</span>
+              <span class="feed-row__icon feed-row__icon--out">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+              </span>
+              <span class="feed-row__text">Resposta enviada ao cliente <span class="tag">1.2s</span></span>
+            </li>
+            <li class="feed-row">
+              <span class="feed-row__time">09:14:25</span>
+              <span class="feed-row__icon feed-row__icon--ok">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              </span>
+              <span class="feed-row__text">Contato criado no <strong>CRM</strong></span>
+            </li>
+            <li class="feed-row">
+              <span class="feed-row__time">09:14:31</span>
+              <span class="feed-row__icon feed-row__icon--in">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              </span>
+              <span class="feed-row__text">Agendamento solicitado <span class="tag">qua 14h</span></span>
+            </li>
+            <li class="feed-row">
+              <span class="feed-row__time">09:14:32</span>
+              <span class="feed-row__icon feed-row__icon--ok">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              </span>
+              <span class="feed-row__text">Horário reservado na <strong>agenda</strong></span>
+            </li>
+            <li class="feed-row">
+              <span class="feed-row__time">09:14:33</span>
+              <span class="feed-row__icon feed-row__icon--out">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+              </span>
+              <span class="feed-row__text">Confirmação enviada por WhatsApp</span>
+            </li>
+            <li class="feed-row">
+              <span class="feed-row__time">09:14:34</span>
+              <span class="feed-row__icon feed-row__icon--ok">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="20" x2="21" y2="20"/><rect x="5" y="10" width="3" height="10"/><rect x="10.5" y="6" width="3" height="14"/><rect x="16" y="13" width="3" height="7"/></svg>
+              </span>
+              <span class="feed-row__text">Dashboard atualizado em tempo real</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="feed-card__foot">
+          <span><strong>+340 eventos</strong> processados hoje</span>
+          <div class="feed-card__channels">
+            <span>WhatsApp</span><span>CRM</span><span>Agenda</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============== PAIN ============== -->
+<section class="section" id="dores">
+  <div class="container">
+    <div class="section__head">
+      <span class="eyebrow reveal">Você reconhece isso?</span>
+      <h2 class="section__title reveal reveal--d1">As mesmas tarefas, todo dia, consumindo o tempo da sua equipe.</h2>
+      <p class="section__sub reveal reveal--d2">Se você se vê em algum desses cenários, automação não é luxo. É a forma mais rápida de devolver tempo ao seu time e atendimento aos seus clientes.</p>
+    </div>
+
+    <div class="pain__grid reveal reveal--d2">
+      <div class="pain__item">
+        <span class="pain__num">01</span>
+        <h3 class="pain__q">Cliente espera horas pra ser atendido</h3>
+        <p class="pain__desc">Mensagens chegam fora do horário, sua equipe não dá conta e a concorrência responde primeiro. Cada minuto de espera é um lead a menos virando venda.</p>
+      </div>
+      <div class="pain__item">
+        <span class="pain__num">02</span>
+        <h3 class="pain__q">Sua equipe perde horas copiando dados</h3>
+        <p class="pain__desc">Planilha pra CRM, CRM pra ERP, pedido pro WhatsApp, WhatsApp pro financeiro. O custo invisível é gigante e ninguém mede.</p>
+      </div>
+      <div class="pain__item">
+        <span class="pain__num">03</span>
+        <h3 class="pain__q">Você não sabe onde a operação está travando</h3>
+        <p class="pain__desc">Quantos leads chegaram esse mês? Quantos viraram cliente? Onde a esteira engasga? A resposta vive em planilhas espalhadas que ninguém olha em tempo real.</p>
+      </div>
+      <div class="pain__item">
+        <span class="pain__num">04</span>
+        <h3 class="pain__q">Tarefas repetitivas atrapalham o crescimento</h3>
+        <p class="pain__desc">Aprovações que demoram dias, cobranças manuais, relatórios feitos no domingo. O time apaga incêndio em vez de focar no que faz a empresa crescer.</p>
+      </div>
+    </div>
+
+    <div class="pain__bridge reveal reveal--d3">
+      <p>Cada um desses problemas tem uma solução automatizada. E a maioria começa a entregar resultado em poucas semanas.</p>
+      <a class="btn btn--primary" href="#solucao">Ver soluções <span class="arrow" aria-hidden="true">&rarr;</span></a>
+    </div>
+  </div>
+</section>
+
+<div class="container"><div class="section-divider"></div></div>
+
+<!-- ============== WHY AUTON (3 PILARES) ============== -->
+<section class="section" id="por-que">
+  <div class="container">
+    <div class="section__head">
+      <span class="eyebrow reveal">Por que a Auton</span>
+      <h2 class="section__title reveal reveal--d1">Automação que se encaixa no seu negócio. Não o contrário.</h2>
+      <p class="section__sub reveal reveal--d2">A maioria das ferramentas no mercado obriga sua empresa a se moldar a um software pronto. A gente faz o caminho inverso.</p>
+    </div>
+
+    <div class="why__grid">
+      <article class="pillar reveal">
+        <span class="pillar__num">01</span>
+        <span class="pillar__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+        </span>
+        <h3 class="pillar__title">Sob medida, não enlatado</h3>
+        <p class="pillar__desc">A automação é desenhada a partir do seu processo real. Sem encaixar sua empresa em template. Sem feature que você nunca vai usar pesando no orçamento.</p>
+      </article>
+
+      <article class="pillar reveal reveal--d1">
+        <span class="pillar__num">02</span>
+        <span class="pillar__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </span>
+        <h3 class="pillar__title">Você fala com quem constrói</h3>
+        <p class="pillar__desc">Sem camada de vendedor, gerente de conta ou suporte robotizado. O fundador está presente desde a primeira conversa até a entrega. Decisão rápida, sem ruído.</p>
+      </article>
+
+      <article class="pillar reveal reveal--d2">
+        <span class="pillar__num">03</span>
+        <span class="pillar__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><polyline points="13 17 18 12 13 7"/><polyline points="6 17 11 12 6 7"/></svg>
+        </span>
+        <h3 class="pillar__title">Resultado em semanas, não meses</h3>
+        <p class="pillar__desc">Foco em ROI rápido. A primeira automação entra no ar em 2 a 3 semanas e começa a economizar tempo da sua equipe imediatamente. O resto vem em fases controladas.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<div class="container"><div class="section-divider"></div></div>
+
+<!-- ============== SERVICES ============== -->
+<section class="section" id="solucao">
+  <div class="container">
+    <div class="section__head">
+      <span class="eyebrow reveal">O que a Auton entrega</span>
+      <h2 class="section__title reveal reveal--d1">Soluções que devolvem tempo ao seu negócio.</h2>
+      <p class="section__sub reveal reveal--d2">Cada projeto é desenhado a partir do seu processo real. Sem soluções genéricas, sem promessas vazias.</p>
+    </div>
+
+    <div class="services-grid">
+      <article class="svc reveal">
+        <div class="svc__icon-wrap" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5z"/></svg>
+        </div>
+        <h3 class="svc__title">Atendimento automatizado</h3>
+        <p class="svc__desc">Atendentes virtuais inteligentes que respondem clientes 24 horas por dia, qualificam interesse e encaminham só o que precisa de gente para a sua equipe.</p>
+        <span class="svc__num">01 / Atendimento</span>
+      </article>
+
+      <article class="svc reveal reveal--d1">
+        <div class="svc__icon-wrap" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><circle cx="18" cy="6" r="3"/><path d="M9 6h6M6 9v6M18 9v6M9 18h6"/></svg>
+        </div>
+        <h3 class="svc__title">Integração de sistemas</h3>
+        <p class="svc__desc">Suas ferramentas conversando entre si. CRM, ERP, planilhas e canais de venda passam a trabalhar como um sistema único, sem digitação dupla.</p>
+        <span class="svc__num">02 / Integração</span>
+      </article>
+
+      <article class="svc reveal reveal--d2">
+        <div class="svc__icon-wrap" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        </div>
+        <h3 class="svc__title">Processos internos</h3>
+        <p class="svc__desc">Aprovações, notificações, cobranças e relatórios rodando sozinhos. Sua equipe deixa de ser operadora de tarefa para focar no que gera receita.</p>
+        <span class="svc__num">03 / Processos</span>
+      </article>
+
+      <article class="svc reveal">
+        <div class="svc__icon-wrap" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 2a4 4 0 0 0-4 4v2a4 4 0 0 0-4 4v3a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-3a4 4 0 0 0-4-4V6a4 4 0 0 0-4-4z"/><path d="M9 18v2M15 18v2"/></svg>
+        </div>
+        <h3 class="svc__title">Inteligência aplicada</h3>
+        <p class="svc__desc">Triagem automática de demandas, classificação de leads, respostas contextualizadas e análise de dados aplicadas direto nos seus fluxos do dia a dia.</p>
+        <span class="svc__num">04 / Inteligência</span>
+      </article>
+
+      <article class="svc reveal reveal--d1">
+        <div class="svc__icon-wrap" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><line x1="3" y1="20" x2="21" y2="20"/><rect x="5" y="10" width="3" height="10"/><rect x="10.5" y="6" width="3" height="14"/><rect x="16" y="13" width="3" height="7"/></svg>
+        </div>
+        <h3 class="svc__title">Dashboards em tempo real</h3>
+        <p class="svc__desc">Visibilidade completa da operação em uma tela. Você acompanha o que está rodando, onde está travando e decide com dado, não com palpite.</p>
+        <span class="svc__num">05 / Dashboards</span>
+      </article>
+
+      <article class="svc reveal reveal--d2">
+        <div class="svc__icon-wrap" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 12h6l3-9 4 18 3-9h4"/></svg>
+        </div>
+        <h3 class="svc__title">Fluxos sob medida</h3>
+        <p class="svc__desc">Cada empresa tem um processo único. A gente entende o seu, desenha a automação certa e entrega algo que se encaixa na sua operação real.</p>
+        <span class="svc__num">06 / Customização</span>
+      </article>
+    </div>
+  </div>
+</section>
+
+<div class="container"><div class="section-divider"></div></div>
+
+<!-- ============== PROCESS ============== -->
+<section class="section" id="processo">
+  <div class="container">
+    <div class="section__head">
+      <span class="eyebrow reveal">Como trabalhamos</span>
+      <h2 class="section__title reveal reveal--d1">Da primeira conversa ao fluxo rodando.</h2>
+      <p class="section__sub reveal reveal--d2">Um processo claro, sem surpresa de orçamento e sem promessa que não cabe na sua realidade.</p>
+    </div>
+
+    <div class="process__grid">
+      <article class="step reveal">
+        <div class="step__head">
+          <span class="step__num">1</span>
+          <span class="step__phase">Diagnóstico</span>
+        </div>
+        <h3 class="step__title">Entendemos sua operação</h3>
+        <p class="step__desc">Conversamos com você e seu time, mapeamos o processo atual e identificamos onde a automação gera mais impacto. Saímos da reunião com escopo, prazo e investimento claros.</p>
+      </article>
+
+      <article class="step reveal reveal--d1">
+        <div class="step__head">
+          <span class="step__num">2</span>
+          <span class="step__phase">Construção</span>
+        </div>
+        <h3 class="step__title">Desenhamos a solução</h3>
+        <p class="step__desc">Construímos o fluxo automatizado sob medida, integrando as ferramentas que você já usa. Você acompanha o progresso e valida cada etapa antes da entrega.</p>
+      </article>
+
+      <article class="step reveal reveal--d2">
+        <div class="step__head">
+          <span class="step__num">3</span>
+          <span class="step__phase">Entrega e suporte</span>
+        </div>
+        <h3 class="step__title">Implantamos e seguimos juntos</h3>
+        <p class="step__desc">Colocamos no ar, testamos ao vivo e treinamos sua equipe. Depois da entrega, seguimos com suporte e evolução contínua para a automação acompanhar o crescimento do negócio.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============== SECTORS (alt bg) ============== -->
+<section class="section section--alt" id="setores">
+  <div class="container">
+    <div class="section__head">
+      <span class="eyebrow reveal">Cenários por setor</span>
+      <h2 class="section__title reveal reveal--d1">Empresas diferentes, mesma necessidade: tirar peso da operação.</h2>
+      <p class="section__sub reveal reveal--d2">Atuamos em qualquer setor. Estes são apenas alguns cenários onde a automação costuma entregar resultado mais rápido.</p>
+    </div>
+
+    <div class="sectors__grid">
+      <article class="sector reveal">
+        <div class="sector__head">
+          <h3 class="sector__name">Clínicas e consultórios</h3>
+          <span class="sector__icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.29 1.51 4.04 3 5.5l7 7Z"/></svg>
+          </span>
+        </div>
+        <div class="sector__pp">
+          <div class="sector__row">
+            <span class="sector__row-label">Antes</span>
+            <span class="sector__row-text">Recepção sobrecarregada com agendamentos, paciente esquecendo a consulta, agenda com janelas vazias.</span>
+          </div>
+          <div class="sector__row sector__row--solution">
+            <span class="sector__row-label">Com Auton</span>
+            <span class="sector__row-text">Agendamento e confirmação automáticos via WhatsApp, lembrete D-1, lista de espera ativada quando alguém desmarca.</span>
+          </div>
+        </div>
+      </article>
+
+      <article class="sector reveal reveal--d1">
+        <div class="sector__head">
+          <h3 class="sector__name">E-commerce e varejo</h3>
+          <span class="sector__icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/></svg>
+          </span>
+        </div>
+        <div class="sector__pp">
+          <div class="sector__row">
+            <span class="sector__row-label">Antes</span>
+            <span class="sector__row-text">Cliente perguntando rastreio o tempo todo, carrinho abandonado sem follow-up, marketplace e ERP fora de sincronia.</span>
+          </div>
+          <div class="sector__row sector__row--solution">
+            <span class="sector__row-label">Com Auton</span>
+            <span class="sector__row-text">Status de pedido automático, recuperação de carrinho personalizada, integração entre canais e ERP rodando sozinha.</span>
+          </div>
+        </div>
+      </article>
+
+      <article class="sector reveal reveal--d2">
+        <div class="sector__head">
+          <h3 class="sector__name">Serviços profissionais</h3>
+          <span class="sector__icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M20 7h-3V5a2 2 0 0 0-2-2H9a2 2 0 0 0-2 2v2H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2Z"/><path d="M9 7V5h6v2"/></svg>
+          </span>
+        </div>
+        <div class="sector__pp">
+          <div class="sector__row">
+            <span class="sector__row-label">Antes</span>
+            <span class="sector__row-text">Demandas chegando por canais soltos, cobrança manual recorrente, cliente sem visibilidade do andamento.</span>
+          </div>
+          <div class="sector__row sector__row--solution">
+            <span class="sector__row-label">Com Auton</span>
+            <span class="sector__row-text">Triagem automática por tipo de demanda, cobrança recorrente automatizada, painel de status compartilhado com o cliente.</span>
+          </div>
+        </div>
+      </article>
+
+      <article class="sector reveal reveal--d3">
+        <div class="sector__head">
+          <h3 class="sector__name">Imobiliárias e corretores</h3>
+          <span class="sector__icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          </span>
+        </div>
+        <div class="sector__pp">
+          <div class="sector__row">
+            <span class="sector__row-label">Antes</span>
+            <span class="sector__row-text">Lead esfriando entre o primeiro contato e a visita, planilha de imóveis manual, follow-up dependendo da memória do corretor.</span>
+          </div>
+          <div class="sector__row sector__row--solution">
+            <span class="sector__row-label">Com Auton</span>
+            <span class="sector__row-text">Qualificação de lead em segundos, agendamento de visita automático, follow-up estruturado e integração com seu CRM.</span>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <p class="sectors__note reveal reveal--d3">
+      Não se viu nessa lista? <strong>Não tem problema.</strong> Cada negócio tem um processo único e a Auton trabalha sob medida.
+    </p>
+  </div>
+</section>
+
+<!-- ============== STATS ============== -->
+<section class="section" style="padding-top: 80px; padding-bottom: 80px;">
+  <div class="container">
+    <div class="stats__wrap reveal">
+      <div class="stats__grid">
+        <div class="stat" data-stat="80">
+          <span class="stat__num"><span class="num">0</span><span class="unit">%</span></span>
+          <span class="stat__label">Tempo médio recuperado em tarefas repetitivas após automação</span>
+        </div>
+        <div class="stat" data-stat="literal">
+          <span class="stat__num"><span class="num">24/7</span></span>
+          <span class="stat__label">Atendimento contínuo, fora do horário comercial</span>
+        </div>
+        <div class="stat" data-stat="literal">
+          <span class="stat__num"><span class="num" style="font-size: 0.7em;">2-3</span></span>
+          <span class="stat__label">Semanas até a primeira automação no ar</span>
+        </div>
+        <div class="stat" data-stat="literal">
+          <span class="stat__num"><span class="num" style="font-size: 0.55em;">Sob medida</span></span>
+          <span class="stat__label">Cada projeto desenhado pra realidade da sua operação</span>
+        </div>
+      </div>
+      <div class="stats__foot">Métricas baseadas em projetos da Auton em produção.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============== FAQ ============== -->
+<section class="section" id="faq">
+  <div class="container">
+    <div class="section__head">
+      <span class="eyebrow reveal">Perguntas frequentes</span>
+      <h2 class="section__title reveal reveal--d1">As dúvidas que todo dono de empresa tem antes de começar.</h2>
+    </div>
+
+    <div class="faq__grid reveal reveal--d1">
+      <div class="faq__item">
+        <button class="faq__btn" aria-expanded="false">
+          <span>Quanto tempo leva para implementar uma automação?</span>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="faq__panel"><div class="faq__panel-inner">
+          Depende do escopo. Automações pontuais entram no ar em 2 a 3 semanas. Projetos mais amplos, que envolvem várias integrações, costumam ficar entre 4 e 8 semanas. No diagnóstico você sai com prazo realista, não com promessa.
+        </div></div>
+      </div>
+
+      <div class="faq__item">
+        <button class="faq__btn" aria-expanded="false">
+          <span>Vocês conseguem integrar com o sistema que eu já uso?</span>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="faq__panel"><div class="faq__panel-inner">
+          Na maioria dos casos, sim. Trabalhamos com CRMs, ERPs, planilhas, sistemas de gestão e canais de atendimento. Se a ferramenta tiver alguma forma de receber e enviar dados, conseguimos integrar. No diagnóstico avaliamos o seu caso específico antes de prometer.
+        </div></div>
+      </div>
+
+      <div class="faq__item">
+        <button class="faq__btn" aria-expanded="false">
+          <span>Quanto custa? Tem mensalidade?</span>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="faq__panel"><div class="faq__panel-inner">
+          Cada projeto é orçado de acordo com o escopo. O modelo padrão é uma implantação inicial mais um valor mensal de manutenção e evolução. Você sempre sabe o que está pagando e o que entra em cada parte. Sem letra miúda.
+        </div></div>
+      </div>
+
+      <div class="faq__item">
+        <button class="faq__btn" aria-expanded="false">
+          <span>E quando o cliente precisar falar com uma pessoa?</span>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="faq__panel"><div class="faq__panel-inner">
+          A automação não substitui sua equipe, ela protege o tempo dela. Casos que precisam de gente são identificados e encaminhados na hora para o atendente certo, com todo o contexto da conversa já coletado. Seu time chega pronto para resolver.
+        </div></div>
+      </div>
+
+      <div class="faq__item">
+        <button class="faq__btn" aria-expanded="false">
+          <span>Como ficam os dados da minha empresa e dos meus clientes?</span>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="faq__panel"><div class="faq__panel-inner">
+          Os dados ficam na sua infraestrutura ou em ambientes seguros e auditáveis. Tratamos tudo seguindo as boas práticas de LGPD, com acessos controlados e sem compartilhamento com terceiros. Você é o dono dos seus dados, sempre.
+        </div></div>
+      </div>
+
+      <div class="faq__item">
+        <button class="faq__btn" aria-expanded="false">
+          <span>Funciona para empresa pequena ou só para grandes?</span>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="faq__panel"><div class="faq__panel-inner">
+          Atendemos desde pequenas operações que querem profissionalizar o atendimento até empresas com várias áreas integradas. O escopo se adapta ao tamanho do negócio. O importante é existir um processo repetitivo que esteja consumindo tempo do seu time.
+        </div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="container"><div class="section-divider"></div></div>
+
+<!-- ============== CONTACT ============== -->
+<section class="section" id="contato">
+  <div class="container">
+    <div class="contact__wrap">
+      <div class="contact__copy">
+        <span class="eyebrow reveal">Diagnóstico gratuito</span>
+        <h2 class="section__title reveal reveal--d1">Vamos entender seu processo e mostrar onde a automação cabe.</h2>
+        <p class="reveal reveal--d2">Em 30 minutos a gente identifica seus gargalos, prioriza oportunidades e te entrega um caminho realista para automatizar. Sem compromisso.</p>
+
+        <ul class="diag-list reveal reveal--d2">
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            <span><strong>Conversa de 30 min</strong> com o fundador, direto ao ponto</span>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            <span><strong>Mapa dos seus processos</strong> com gargalos identificados</span>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            <span><strong>Lista priorizada</strong> de oportunidades de automação</span>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            <span><strong>Escopo, prazo e investimento</strong> realistas, sem letra miúda</span>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            <span><strong>Sem compromisso</strong>, sem upsell, sem proposta enlatada</span>
+          </li>
+        </ul>
+
+        <div class="founder reveal reveal--d3">
+          <div class="founder__avatar" aria-hidden="true">CM</div>
+          <div class="founder__info">
+            <div class="founder__name">Carlos Mateo · Fundador</div>
+            <p class="founder__quote">"Você fala direto comigo, sem intermediário."</p>
+          </div>
+        </div>
+
+        <div class="contact__meta">
+          <div class="contact__meta-row">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            <a href="https://wa.me/5561982365437" target="_blank" rel="noopener">+55 61 98236-5437 (WhatsApp)</a>
+          </div>
+          <div class="contact__meta-row">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2Z"/><polyline points="22,6 12,13 2,6"/></svg>
+            <a href="mailto:Autoncy@gmail.com">Autoncy@gmail.com</a>
+          </div>
+          <div class="contact__meta-row">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            <span>Resposta em até 1 dia útil</span>
+          </div>
+        </div>
+      </div>
+
+      <form class="contact__form reveal reveal--d1" id="contactForm" novalidate>
+        <div class="contact__form-head">
+          <h3>Comece pelo diagnóstico</h3>
+          <p>Conta pra gente em 30 segundos. A gente responde em até 1 dia útil.</p>
+        </div>
+
+        <div class="field">
+          <label for="cf-name">Seu nome</label>
+          <input type="text" id="cf-name" name="name" placeholder="Como podemos te chamar?" required />
+          <span class="field__error">Preenche seu nome.</span>
+        </div>
+        <div class="field">
+          <label for="cf-company">Empresa</label>
+          <input type="text" id="cf-company" name="company" placeholder="Nome da sua empresa" required />
+          <span class="field__error">Preenche o nome da empresa.</span>
+        </div>
+        <div class="field">
+          <label for="cf-process">Que processo você quer automatizar?</label>
+          <textarea id="cf-process" name="process" placeholder="Ex: agendamento de pacientes, atendimento no WhatsApp, integração entre planilha e CRM..." required></textarea>
+          <span class="field__error">Conta pra gente o processo.</span>
+        </div>
+        <div class="field">
+          <label for="cf-phone">WhatsApp para retorno</label>
+          <input type="tel" id="cf-phone" name="phone" placeholder="(DDD) 9 0000-0000" required />
+          <span class="field__error">Preenche um WhatsApp válido.</span>
+        </div>
+        <div class="field">
+          <label for="cf-channel">Como prefere ser contatado primeiro?</label>
+          <select id="cf-channel" name="channel">
+            <option value="WhatsApp">WhatsApp</option>
+            <option value="E-mail">E-mail</option>
+            <option value="Ligação">Ligação</option>
+          </select>
+        </div>
+
+        <button class="btn btn--primary btn--lg contact__submit" type="submit" id="submitBtn">
+          <span class="btn-label">Enviar e abrir WhatsApp</span>
+          <span class="spinner" aria-hidden="true"></span>
+          <span class="arrow" aria-hidden="true">&rarr;</span>
+        </button>
+
+        <div class="contact__success" id="formSuccess" role="status" aria-live="polite">
+          Mensagem montada. Abrindo WhatsApp...
+        </div>
+
+        <p class="contact__or">
+          Prefere ir direto? <a href="https://wa.me/5561982365437" target="_blank" rel="noopener">Falar agora no WhatsApp</a>
+        </p>
+      </form>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ============== FOOTER ============== -->
+<footer class="footer">
+  <div class="container footer__inner">
+    <a href="#top" class="logo">
+      <svg aria-hidden="true"><use href="#auton-logo"/></svg>
+      <span class="wordmark">Auton</span>
+    </a>
+    <div class="footer__links">
+      <a href="#dores">Dores</a>
+      <a href="#por-que">Por que Auton</a>
+      <a href="#solucao">Soluções</a>
+      <a href="#processo">Processo</a>
+      <a href="#faq">FAQ</a>
+      <a href="#contato">Contato</a>
+    </div>
+    <span class="footer__copy">© 2026 Auton. Todos os direitos reservados.</span>
+  </div>
+</footer>
+
+<script>
+/* Nav scroll state + progress bar */
+(function () {
+  var nav = document.getElementById('nav');
+  var progress = document.getElementById('navProgress');
+  var onScroll = function () {
+    var y = window.scrollY || window.pageYOffset;
+    nav.classList.toggle('scrolled', y > 30);
+    var h = (document.documentElement.scrollHeight - window.innerHeight);
+    var p = h > 0 ? Math.min(100, (y / h) * 100) : 0;
+    progress.style.width = p + '%';
+  };
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+})();
+
+/* Mobile menu */
+(function () {
+  var btn = document.getElementById('hambBtn');
+  var menu = document.getElementById('mobileMenu');
+  if (!btn || !menu) return;
+  var open = false;
+  var setOpen = function (v) {
+    open = v;
+    menu.classList.toggle('open', v);
+    btn.setAttribute('aria-expanded', String(v));
+    menu.setAttribute('aria-hidden', String(!v));
+    document.body.style.overflow = v ? 'hidden' : '';
+  };
+  btn.addEventListener('click', function () { setOpen(!open); });
+  menu.querySelectorAll('a').forEach(function (a) {
+    a.addEventListener('click', function () { setOpen(false); });
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && open) setOpen(false);
+  });
+})();
+
+/* Reveal on scroll */
+(function () {
+  var els = document.querySelectorAll('.reveal');
+  if (!('IntersectionObserver' in window)) {
+    els.forEach(function (el) { el.classList.add('in'); });
+    return;
+  }
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) {
+        e.target.classList.add('in');
+        io.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
+  els.forEach(function (el) { io.observe(el); });
+})();
+
+/* Stat counters */
+(function () {
+  var stats = document.querySelectorAll('.stat[data-stat]');
+  if (!stats.length) return;
+  var animate = function (el) {
+    var target = el.dataset.stat;
+    var numEl = el.querySelector('.num');
+    if (target === 'literal') return;
+    var value = parseInt(target, 10);
+    var duration = 1500;
+    var start = performance.now();
+    var tick = function (t) {
+      var p = Math.min(1, (t - start) / duration);
+      var eased = 1 - Math.pow(1 - p, 3);
+      numEl.textContent = Math.round(eased * value);
+      if (p < 1) requestAnimationFrame(tick);
+      else numEl.textContent = value;
+    };
+    requestAnimationFrame(tick);
+  };
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) {
+        animate(e.target);
+        io.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.5 });
+  stats.forEach(function (s) { io.observe(s); });
+})();
+
+/* FAQ accordion */
+(function () {
+  document.querySelectorAll('.faq__item').forEach(function (item) {
+    var btn = item.querySelector('.faq__btn');
+    btn.addEventListener('click', function () {
+      var isOpen = item.classList.contains('open');
+      document.querySelectorAll('.faq__item.open').forEach(function (other) {
+        if (other !== item) {
+          other.classList.remove('open');
+          other.querySelector('.faq__btn').setAttribute('aria-expanded', 'false');
+        }
+      });
+      item.classList.toggle('open', !isOpen);
+      btn.setAttribute('aria-expanded', String(!isOpen));
+    });
+  });
+})();
+
+/* Live feed: duplicate items for seamless infinite scroll */
+(function () {
+  var ul = document.getElementById('feedTrack');
+  if (!ul) return;
+  // Clone children so the loop animation can translateY -50%
+  var clone = ul.cloneNode(true);
+  Array.prototype.forEach.call(clone.children, function (c) { ul.appendChild(c.cloneNode(true)); });
+})();
+
+/* Contact form */
+(function () {
+  var form = document.getElementById('contactForm');
+  if (!form) return;
+  var btn = document.getElementById('submitBtn');
+  var success = document.getElementById('formSuccess');
+
+  var setError = function (name, on) {
+    var field = form.querySelector('[name="' + name + '"]');
+    if (!field) return;
+    var wrap = field.closest('.field');
+    if (wrap) wrap.classList.toggle('field--error', on);
+  };
+
+  ['name','company','process','phone'].forEach(function (n) {
+    var el = form.elements[n];
+    if (el) el.addEventListener('input', function () { setError(n, false); });
+  });
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+
+    var name = form.elements['name'].value.trim();
+    var company = form.elements['company'].value.trim();
+    var process = form.elements['process'].value.trim();
+    var phone = form.elements['phone'].value.trim();
+    var channel = form.elements['channel'].value;
+
+    var ok = true;
+    [['name', name], ['company', company], ['process', process], ['phone', phone]].forEach(function (p) {
+      var hasIt = !!p[1];
+      if (!hasIt) ok = false;
+      setError(p[0], !hasIt);
+    });
+    if (!ok) return;
+
+    btn.classList.add('loading');
+    btn.disabled = true;
+
+    var lines = [
+      'Olá, vim pelo site da Auton.',
+      '',
+      'Nome: ' + name,
+      'Empresa: ' + company,
+      'Processo a automatizar: ' + process,
+      'WhatsApp: ' + phone,
+      'Canal preferido: ' + channel
+    ];
+    var msg = encodeURIComponent(lines.join('\n'));
+    var url = 'https://wa.me/5561982365437?text=' + msg;
+
+    setTimeout(function () {
+      success.classList.add('show');
+      window.open(url, '_blank', 'noopener');
+      setTimeout(function () {
+        btn.classList.remove('loading');
+        btn.disabled = false;
+      }, 800);
+    }, 600);
+  });
+})();
+</script>
+</body>
+</html>

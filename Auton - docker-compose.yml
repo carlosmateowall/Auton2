@@ -1,0 +1,39 @@
+version: '3.8'
+
+services:
+  waha:
+    image: devlikeapro/waha:latest
+    container_name: auton-waha
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      # Autenticação da API
+      WHATSAPP_API_KEY: "TROCA_ESSA_CHAVE_AQUI"
+
+      # URL base usada nos webhooks
+      WHATSAPP_HOOK_URL: "https://SEU_N8N.app.n8n.cloud/webhook/waha"
+      WHATSAPP_HOOK_EVENTS: "message,session.status"
+
+      # Pasta de sessões (persistência do QR Code)
+      WHATSAPP_FILES_FOLDER: /app/sessions
+
+      # Log level (debug durante dev, info em prod)
+      LOG_LEVEL: "info"
+
+    volumes:
+      - waha_sessions:/app/sessions
+      - waha_media:/app/media
+
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  waha_sessions:
+    driver: local
+  waha_media:
+    driver: local

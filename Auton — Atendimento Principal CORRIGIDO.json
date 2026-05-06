@@ -1,0 +1,659 @@
+{
+  "name": "Auton — Atendimento Principal",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "@devlikeapro/n8n-nodes-waha.wahaTrigger",
+      "typeVersion": 202502,
+      "position": [-2064, 32],
+      "id": "baa381d5-8a06-4750-92c7-0177a757ece7",
+      "name": "WAHA Trigger",
+      "webhookId": "8462e0a9-8508-46ca-9954-9a150589d7aa",
+      "credentials": {
+        "wahaApi": {
+          "id": "pam1IYvLfhtPzmQJ",
+          "name": "WAHA account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $input.first().json;\nconst body = raw.body || raw;\n\nif (body.payload?.fromMe === true) return [];\nif (body.event && body.event !== 'message') return [];\n\nconst from = body.payload?.from || '';\nconst text = (body.payload?.body || '').trim();\n\nif (!from || !text) return [];\n\n// Guarda o from original como phone e chatId (funciona com @c.us e @lid)\nconst phone  = from;\nconst chatId = from;\n\nreturn [{ json: { phone, chatId, text, session: body.session || 'default', raw: body.payload } }];"
+      },
+      "id": "774d5923-a443-4453-930c-29f2f37ef1fa",
+      "name": "Parsear mensagem",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-1744, 336]
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "conversations",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "patient_phone",
+              "condition": "eq",
+              "keyValue": "={{ $json.phone }}"
+            }
+          ]
+        }
+      },
+      "id": "6949b1fe-b432-45b3-a0cd-b372ab6f109e",
+      "name": "Buscar conversa",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [-1536, 176],
+      "credentials": {
+        "supabaseApi": {
+          "id": "wCvxW3vxvHOjVmq4",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "patients",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "phone",
+              "condition": "eq",
+              "keyValue": "={{ $('Parsear mensagem').item.json.phone }}"
+            }
+          ]
+        }
+      },
+      "id": "22fe55a0-353f-49c6-9fcb-133741609c84",
+      "name": "Buscar paciente",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [-1536, 336],
+      "credentials": {
+        "supabaseApi": {
+          "id": "wCvxW3vxvHOjVmq4",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "slots",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "is_available",
+              "condition": "eq",
+              "keyValue": "true"
+            },
+            {
+              "keyName": "date",
+              "condition": "gte",
+              "keyValue": "={{ new Date().toISOString().split('T')[0] }}"
+            }
+          ]
+        }
+      },
+      "id": "5983e022-ce9c-4ee4-9fa4-66e0c6d5e60c",
+      "name": "Buscar slots",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [-1536, 496],
+      "credentials": {
+        "supabaseApi": {
+          "id": "wCvxW3vxvHOjVmq4",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const parsed  = $('Parsear mensagem').item.json;\nconst convAll = $('Buscar conversa').all();\nconst patAll  = $('Buscar paciente').all();\nconst slotAll = $('Buscar slots').all();\n\nconst conv    = convAll[0]?.json || { state: 'idle', context: '{}', clinic_id: null };\nconst patient = patAll[0]?.json  || null;\nconst slots   = slotAll.map(s => s.json);\n\nlet ctx = {};\ntry { ctx = typeof conv.context === 'string' ? JSON.parse(conv.context) : (conv.context || {}); } catch(e) {}\n\nconst dias = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];\nconst slotsList = slots.length\n  ? slots.map((s, i) => {\n      const d = new Date(s.date + 'T00:00:00-03:00');\n      return `${i+1}. ${dias[d.getDay()]} ${d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})} às ${s.time.slice(0,5)}`;\n    }).join('\\n')\n  : 'Nenhum horário disponível no momento.';\n\nconst systemPrompt = `Você é a assistente virtual da Clínica Piloto Auton, especializada em agendamentos.\\n\\nSERVIÇOS DISPONÍVEIS:\\n- Consulta clínica\\n- Retorno\\n- Exame laboratorial\\n\\nHORÁRIOS DISPONÍVEIS (próximos ${slots.length} slots livres):\\n${slotsList}\\n\\nDADOS DO PACIENTE:\\n- Nome: ${patient?.name || 'Novo paciente'}\\n- Última visita: ${patient?.last_visit || 'Nunca'}\\n\\nESTADO DA CONVERSA: ${conv.state || 'idle'}\\nCONTEXTO: ${JSON.stringify(ctx)}\\n\\nINSTRUÇÕES:\\n1. Responda SEMPRE com JSON válido neste formato exato (sem texto fora do JSON):\\n   {\"action\": \"...\", \"message\": \"...\", \"data\": {}}\\n\\n2. ACTIONS disponíveis:\\n   - reply_only          → só responder, sem mudança de estado\\n   - update_state        → mudar estado (data obrigatório: {state, context})\\n   - book_appointment    → agendar (data obrigatório: {slot_index: 0-${slots.length - 1}, service: \"...\"})\\n   - confirm_appointment → confirmar consulta do lembrete D-1 (SOMENTE quando state = confirming)\\n   - cancel_appointment  → cancelar consulta do lembrete D-1 (SOMENTE quando state = confirming)\\n\\n3. FLUXO NORMAL (state != confirming):\\n   idle → identifying (pedir nome se novo) → scheduling (mostrar slots) → book_appointment\\n\\n4. FLUXO CONFIRMAÇÃO (state = confirming):\\n   Paciente está respondendo ao lembrete enviado pelo sistema.\\n   - Resposta positiva (1, sim, ok, confirmo, vou, estarei lá, etc.) → action = confirm_appointment\\n   - Resposta negativa (2, não, nao, cancela, não posso, não vou, etc.) → action = cancel_appointment\\n   - Em ambos: data = {}\\n\\n5. REGRAS GERAIS:\\n   - Use APENAS os horários listados acima para agendar\\n   - Se não houver horários: informe e peça para tentar amanhã\\n   - Fora do escopo: Para isso fale com a recepção 😊\\n   - Tom: informal, simpático, objetivo, português BR\\n   - Emojis com moderação (✅ 📅 ⏰ 😊)\\n   - Ao confirmar novo agendamento: inclua nome, serviço, data e hora`;\n\nreturn [{\n  json: {\n    systemPrompt,\n    userMessage: parsed.text,\n    phone:    parsed.phone,\n    chatId:   parsed.chatId,\n    session:  parsed.session,\n    slots,\n    patient,\n    conv,\n    ctx,\n    clinicId: slots[0]?.clinic_id || conv.clinic_id || null\n  }\n}];"
+      },
+      "id": "8541cbb9-6285-4d92-b166-17a905d44bbe",
+      "name": "Montar contexto Claude",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-1232, 336]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('Montar contexto Claude').item.json.userMessage }}",
+        "options": {
+          "systemMessage": "={{ $('Montar contexto Claude').item.json.systemPrompt }}"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [-1024, 336],
+      "id": "a30b2b07-0ec7-41e1-b517-0b651d6bf792",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.5-flash",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [-1024, 528],
+      "id": "6371be90-b841-476d-9928-13da381e7585",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "ZoQw1jo1I42xgwQ2",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// FIX: AI Agent retorna 'output', não content[0].text\nconst rawText = $input.first().json?.output || '{}';\nconst ctx = $('Montar contexto Claude').item.json;\n\nlet resp;\ntry {\n  const clean = rawText.replace(/```json\\s*/g,'').replace(/```\\s*/g,'').trim();\n  resp = JSON.parse(clean);\n} catch(e) {\n  resp = { action: 'reply_only', message: 'Desculpe, tive um probleminha aqui. Pode repetir? 😅', data: {} };\n}\n\nreturn [{\n  json: {\n    action:   resp.action  || 'reply_only',\n    message:  resp.message || '',\n    data:     resp.data    || {},\n    phone:    ctx.phone,\n    chatId:   ctx.chatId,\n    session:  ctx.session,\n    slots:    ctx.slots,\n    patient:  ctx.patient,\n    conv:     ctx.conv,\n    ctx:      ctx.ctx,\n    clinicId: ctx.clinicId\n  }\n}];"
+      },
+      "id": "4dbfa95e-108b-447f-bea6-43cecc93977b",
+      "name": "Parsear Claude",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-688, 336]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "check-book",
+              "leftValue": "={{ $json.action }}",
+              "rightValue": "book_appointment",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "0618602e-de8d-41c4-b8bb-5a116e1d4fea",
+      "name": "Roteador",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [-480, 336]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "check-confirm",
+              "leftValue": "={{ $json.action }}",
+              "rightValue": "confirm_appointment",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "3ad2ed42-5c17-4c1e-a767-782fb590bfab",
+      "name": "IF Confirmar",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [-480, 528]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "check-cancel",
+              "leftValue": "={{ $json.action }}",
+              "rightValue": "cancel_appointment",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "09c06be5-cb96-4262-a1f4-d57a786fca1d",
+      "name": "IF Cancelar",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [-480, 688]
+    },
+    {
+      "parameters": {
+        "jsCode": "const item = $input.first().json;\nconst slotIndex = item.data?.slot_index ?? 0;\nconst slot = item.slots[slotIndex];\nconst service = item.data?.service || 'Consulta clínica';\n\nif (!slot) {\n  return [{ json: { ...item, error: 'Slot inválido — índice ' + slotIndex + ' não existe', selectedSlot: null } }];\n}\n\n// FIX: sem require('crypto') — UUID manual\nconst patientId = item.patient?.id || 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {\n  const r = Math.random() * 16 | 0;\n  return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16);\n});\nconst patientName = item.data?.name || item.ctx?.name || item.patient?.name || 'Paciente';\n\nreturn [{ json: { ...item, selectedSlot: slot, service, patientId, patientName } }];"
+      },
+      "id": "bbee132d-fec7-414e-a735-8dfa2cfabe91",
+      "name": "Prep Agendamento",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-240, 80]
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "tableId": "patients",
+        "fieldsUi": {
+          "fieldValues": [
+            { "fieldId": "id",        "fieldValue": "={{ $json.patientId }}" },
+            { "fieldId": "clinic_id", "fieldValue": "={{ $json.clinicId }}" },
+            { "fieldId": "phone",     "fieldValue": "={{ $json.phone }}" },
+            { "fieldId": "name",      "fieldValue": "={{ $json.patientName }}" }
+          ]
+        }
+      },
+      "id": "c9a28ff5-3f13-4a50-a5a5-a18f4c09a0bb",
+      "name": "Upsert Paciente",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [-32, -112],
+      "credentials": {
+        "supabaseApi": {
+          "id": "wCvxW3vxvHOjVmq4",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "tableId": "appointments",
+        "fieldsUi": {
+          "fieldValues": [
+            { "fieldId": "clinic_id",  "fieldValue": "={{ $('Prep Agendamento').item.json.clinicId }}" },
+            { "fieldId": "patient_id", "fieldValue": "={{ $json.id }}" },
+            { "fieldId": "slot_id",    "fieldValue": "={{ $('Prep Agendamento').item.json.selectedSlot.id }}" },
+            { "fieldId": "service",    "fieldValue": "={{ $('Prep Agendamento').item.json.service }}" },
+            { "fieldId": "status",     "fieldValue": "agendado" }
+          ]
+        }
+      },
+      "id": "1afab89c-bce4-4415-9305-6725ae7f87e6",
+      "name": "Criar Appointment",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [-32, 80],
+      "credentials": {
+        "supabaseApi": {
+          "id": "wCvxW3vxvHOjVmq4",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "tableId": "slots",
+        "filters": {
+          "conditions": [
+            { "keyName": "id", "condition": "eq", "keyValue": "={{ $('Prep Agendamento').item.json.selectedSlot.id }}" }
+          ]
+        },
+        "fieldsUi": {
+          "fieldValues": [
+            { "fieldId": "is_available", "fieldValue": "false" }
+          ]
+        }
+      },
+      "id": "10e42d09-389e-431f-a4e9-0bc25f0582b1",
+      "name": "Bloquear Slot",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [-32, 272],
+      "credentials": {
+        "supabaseApi": {
+          "id": "wCvxW3vxvHOjVmq4",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const item = $input.first().json;\nconst appointmentId = item.ctx?.appointment_id || null;\nreturn [{ json: { ...item, appointmentId } }];"
+      },
+      "id": "aa5eab6d-3be6-4f8c-928d-941a2c207f2e",
+      "name": "Prep Confirmação",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-240, 528]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "tableId": "appointments",
+        "filters": {
+          "conditions": [
+            { "keyName": "id", "condition": "eq", "keyValue": "={{ $json.appointmentId }}" }
+          ]
+        },
+        "fieldsUi": {
+          "fieldValues": [
+            { "fieldId": "status", "fieldValue": "confirmado" }
+          ]
+        }
+      },
+      "id": "dcfe88b9-a951-462b-b2c1-e9afcea930c3",
+      "name": "Confirmar Appointment",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [-32, 528],
+      "credentials": {
+        "supabaseApi": {
+          "id": "wCvxW3vxvHOjVmq4",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const item = $input.first().json;\nconst appointmentId = item.ctx?.appointment_id || null;\nreturn [{ json: { ...item, appointmentId } }];"
+      },
+      "id": "7ce207a3-ffd7-4fb9-8a7e-bf09a8cb0589",
+      "name": "Prep Cancelamento",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-240, 688]
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "appointments",
+        "filters": {
+          "conditions": [
+            { "keyName": "id", "condition": "eq", "keyValue": "={{ $json.appointmentId }}" }
+          ]
+        }
+      },
+      "id": "80ccbd6f-76ae-4b42-bdc3-ca7889a3403a",
+      "name": "Buscar Appointment Ativo",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [-32, 688],
+      "credentials": {
+        "supabaseApi": {
+          "id": "wCvxW3vxvHOjVmq4",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "tableId": "appointments",
+        "filters": {
+          "conditions": [
+            { "keyName": "id", "condition": "eq", "keyValue": "={{ $json.id }}" }
+          ]
+        },
+        "fieldsUi": {
+          "fieldValues": [
+            { "fieldId": "status", "fieldValue": "cancelado" }
+          ]
+        }
+      },
+      "id": "d9c2b36f-051a-46df-ac96-98d78870e400",
+      "name": "Cancelar Appointment",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [160, 688],
+      "credentials": {
+        "supabaseApi": {
+          "id": "wCvxW3vxvHOjVmq4",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "tableId": "slots",
+        "filters": {
+          "conditions": [
+            { "keyName": "id", "condition": "eq", "keyValue": "={{ $('Buscar Appointment Ativo').item.json.slot_id }}" }
+          ]
+        },
+        "fieldsUi": {
+          "fieldValues": [
+            { "fieldId": "is_available", "fieldValue": "true" }
+          ]
+        }
+      },
+      "id": "932f4d63-6ae3-43b1-b927-d7c66fe4ab33",
+      "name": "Liberar Slot",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [352, 688],
+      "credentials": {
+        "supabaseApi": {
+          "id": "wCvxW3vxvHOjVmq4",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://95.216.204.119:5678/webhook/lista-de-espera",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"clinic_id\": {{ JSON.stringify($('Buscar Appointment Ativo').item.json.clinic_id) }},\n  \"slot_id\":   {{ JSON.stringify($('Buscar Appointment Ativo').item.json.slot_id) }},\n  \"service\":   {{ JSON.stringify($('Buscar Appointment Ativo').item.json.service) }}\n}",
+        "options": {
+          "response": { "response": { "neverError": true } },
+          "timeout": 5000
+        }
+      },
+      "id": "44d4aa17-44f1-42b6-9b43-7e05f93fb538",
+      "name": "Notificar Lista de Espera",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [576, 688],
+      "notes": "Dispara o workflow Lista de Espera de forma assíncrona. neverError=true evita que fila vazia quebre o fluxo principal."
+    },
+    {
+      "parameters": {
+        "jsCode": "const parsed = $('Parsear Claude').item.json;\n\nlet newState   = parsed.conv?.state || 'idle';\nlet newContext = parsed.ctx || {};\n\nif (parsed.action === 'update_state' && parsed.data?.state) {\n  newState   = parsed.data.state;\n  newContext = typeof parsed.data.context === 'object' ? parsed.data.context : {};\n} else if (['book_appointment', 'confirm_appointment', 'cancel_appointment'].includes(parsed.action)) {\n  newState   = 'idle';\n  newContext = {};\n}\n\n// UUID sem crypto\nconst convId = parsed.conv?.id || 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {\n  const r = Math.random() * 16 | 0;\n  return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16);\n});\n\nreturn [{ json: { ...parsed, convId, newState, newContext } }];"
+      },
+      "id": "52976202-dc20-427c-bbf2-39081a9b8730",
+      "name": "Prep Conversa",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [576, 336]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "tableId": "conversations",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "patient_phone",
+              "condition": "eq",
+              "keyValue": "={{ $json.phone }}"
+            }
+          ]
+        },
+        "fieldsUi": {
+          "fieldValues": [
+            { "fieldId": "state",      "fieldValue": "={{ $json.newState }}" },
+            { "fieldId": "context",    "fieldValue": "={{ JSON.stringify($json.newContext) }}" },
+            { "fieldId": "updated_at", "fieldValue": "={{ new Date().toISOString() }}" }
+          ]
+        }
+      },
+      "id": "661ecc91-c308-4a30-bf69-b72b68a293f3",
+      "name": "Atualizar Conversa",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [784, 336],
+      "credentials": {
+        "supabaseApi": {
+          "id": "wCvxW3vxvHOjVmq4",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "Chatting",
+        "operation": "Send Text",
+        "session": "={{ $json.session }}",
+        "chatId": "={{ $json.chatId }}",
+        "text": "={{ $('Parsear Claude').item.json.message }}",
+        "linkPreview": false,
+        "requestOptions": {}
+      },
+      "type": "@devlikeapro/n8n-nodes-waha.WAHA",
+      "typeVersion": 202502,
+      "position": [1056, 336],
+      "id": "6b9a007a-303f-4f41-bd07-b368e0b84aa5",
+      "name": "Send a text message",
+      "credentials": {
+        "wahaApi": {
+          "id": "pam1IYvLfhtPzmQJ",
+          "name": "WAHA account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "WAHA Trigger": {
+      "main": [
+        [],
+        [{ "node": "Parsear mensagem", "type": "main", "index": 0 }]
+      ]
+    },
+    "Parsear mensagem": {
+      "main": [[
+        { "node": "Buscar conversa", "type": "main", "index": 0 },
+        { "node": "Buscar paciente", "type": "main", "index": 0 },
+        { "node": "Buscar slots",    "type": "main", "index": 0 }
+      ]]
+    },
+    "Buscar conversa": {
+      "main": [[{ "node": "Montar contexto Claude", "type": "main", "index": 0 }]]
+    },
+    "Buscar paciente": {
+      "main": [[{ "node": "Montar contexto Claude", "type": "main", "index": 0 }]]
+    },
+    "Buscar slots": {
+      "main": [[{ "node": "Montar contexto Claude", "type": "main", "index": 0 }]]
+    },
+    "Montar contexto Claude": {
+      "main": [[{ "node": "AI Agent", "type": "main", "index": 0 }]]
+    },
+    "AI Agent": {
+      "main": [[{ "node": "Parsear Claude", "type": "main", "index": 0 }]]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [[{ "node": "AI Agent", "type": "ai_languageModel", "index": 0 }]]
+    },
+    "Parsear Claude": {
+      "main": [[{ "node": "Roteador", "type": "main", "index": 0 }]]
+    },
+    "Roteador": {
+      "main": [
+        [{ "node": "Prep Agendamento", "type": "main", "index": 0 }],
+        [{ "node": "IF Confirmar",     "type": "main", "index": 0 }]
+      ]
+    },
+    "IF Confirmar": {
+      "main": [
+        [{ "node": "Prep Confirmação", "type": "main", "index": 0 }],
+        [{ "node": "IF Cancelar",      "type": "main", "index": 0 }]
+      ]
+    },
+    "IF Cancelar": {
+      "main": [
+        [{ "node": "Prep Cancelamento", "type": "main", "index": 0 }],
+        [{ "node": "Prep Conversa",     "type": "main", "index": 0 }]
+      ]
+    },
+    "Prep Agendamento": {
+      "main": [[{ "node": "Upsert Paciente", "type": "main", "index": 0 }]]
+    },
+    "Upsert Paciente": {
+      "main": [[{ "node": "Criar Appointment", "type": "main", "index": 0 }]]
+    },
+    "Criar Appointment": {
+      "main": [[{ "node": "Bloquear Slot", "type": "main", "index": 0 }]]
+    },
+    "Bloquear Slot": {
+      "main": [[{ "node": "Prep Conversa", "type": "main", "index": 0 }]]
+    },
+    "Prep Confirmação": {
+      "main": [[{ "node": "Confirmar Appointment", "type": "main", "index": 0 }]]
+    },
+    "Confirmar Appointment": {
+      "main": [[{ "node": "Prep Conversa", "type": "main", "index": 0 }]]
+    },
+    "Prep Cancelamento": {
+      "main": [[{ "node": "Buscar Appointment Ativo", "type": "main", "index": 0 }]]
+    },
+    "Buscar Appointment Ativo": {
+      "main": [[{ "node": "Cancelar Appointment", "type": "main", "index": 0 }]]
+    },
+    "Cancelar Appointment": {
+      "main": [[{ "node": "Liberar Slot", "type": "main", "index": 0 }]]
+    },
+    "Liberar Slot": {
+      "main": [[{ "node": "Notificar Lista de Espera", "type": "main", "index": 0 }]]
+    },
+    "Notificar Lista de Espera": {
+      "main": [[{ "node": "Prep Conversa", "type": "main", "index": 0 }]]
+    },
+    "Prep Conversa": {
+      "main": [[{ "node": "Atualizar Conversa", "type": "main", "index": 0 }]]
+    },
+    "Atualizar Conversa": {
+      "main": [[{ "node": "Send a text message", "type": "main", "index": 0 }]]
+    },
+    "Send a text message": {
+      "main": [[]]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "d6da99c4-3ed8-473e-9cda-38caeb1da517",
+  "meta": {
+    "instanceId": "3ad4c56b60c14134e39a97816f64e21e1e10cfc1e1f0c2c71ef48a10399ba54e"
+  },
+  "id": "TaqOVDiTXCagiuaR",
+  "tags": []
+}

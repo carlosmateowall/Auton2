@@ -1,0 +1,372 @@
+{
+  "name": "Auton — Atendimento Principal",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "waha",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "a1b2c3d4-0001-0001-0001-000000000001",
+      "name": "Webhook WAHA",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300],
+      "webhookId": "auton-waha-incoming"
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $input.first().json;\n\n// Ignorar mensagens enviadas pelo próprio bot\nif (body.payload?.fromMe === true) {\n  return [];\n}\n\n// Ignorar eventos que não sejam mensagem\nif (body.event !== 'message') {\n  return [];\n}\n\nconst phone = (body.payload?.from || '').replace('@c.us', '').replace('+', '').replace(/\\D/g, '');\nconst text  = (body.payload?.body || '').trim();\n\nif (!phone || !text) return [];\n\nreturn [{\n  json: {\n    phone,\n    text,\n    session: body.session || 'default',\n    raw: body.payload\n  }\n}];"
+      },
+      "id": "a1b2c3d4-0002-0002-0002-000000000002",
+      "name": "Parsear mensagem",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "conversations",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "patient_phone",
+              "keyValue": "={{ $json.phone }}",
+              "condition": "eq"
+            }
+          ]
+        },
+        "options": {
+          "limit": 1
+        }
+      },
+      "id": "a1b2c3d4-0003-0003-0003-000000000003",
+      "name": "Buscar conversa",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [680, 160],
+      "credentials": {
+        "supabaseApi": {
+          "name": "Supabase Auton"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "patients",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "phone",
+              "keyValue": "={{ $('Parsear mensagem').item.json.phone }}",
+              "condition": "eq"
+            }
+          ]
+        },
+        "options": {
+          "limit": 1
+        }
+      },
+      "id": "a1b2c3d4-0004-0004-0004-000000000004",
+      "name": "Buscar paciente",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [680, 300],
+      "credentials": {
+        "supabaseApi": {
+          "name": "Supabase Auton"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "slots",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "is_available",
+              "keyValue": "true",
+              "condition": "eq"
+            }
+          ]
+        },
+        "options": {
+          "limit": 5,
+          "sort": [
+            { "field": "date", "direction": "asc" },
+            { "field": "time", "direction": "asc" }
+          ]
+        }
+      },
+      "id": "a1b2c3d4-0005-0005-0005-000000000005",
+      "name": "Buscar slots",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [680, 440],
+      "credentials": {
+        "supabaseApi": {
+          "name": "Supabase Auton"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const parsed   = $('Parsear mensagem').item.json;\nconst convAll  = $('Buscar conversa').all();\nconst patAll   = $('Buscar paciente').all();\nconst slotAll  = $('Buscar slots').all();\n\nconst conv    = convAll[0]?.json  || { state: 'idle', context: '{}', clinic_id: null };\nconst patient = patAll[0]?.json   || null;\nconst slots   = slotAll.map(s => s.json);\n\n// Parsear context se vier como string\nlet ctx = {};\ntry { ctx = typeof conv.context === 'string' ? JSON.parse(conv.context) : (conv.context || {}); } catch(e) {}\n\n// Montar lista de slots formatada\nconst dias = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];\nconst slotsList = slots.length\n  ? slots.map((s, i) => {\n      const d = new Date(s.date + 'T00:00:00-03:00');\n      return `${i+1}. ${dias[d.getDay()]} ${d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})} às ${s.time.slice(0,5)}`;\n    }).join('\\n')\n  : 'Nenhum horário disponível no momento.';\n\nconst systemPrompt = `Você é a assistente virtual da Clínica Piloto Auton, especializada em agendamentos.\n\nSERVIÇOS DISPONÍVEIS:\n- Consulta clínica\n- Retorno\n- Exame laboratorial\n\nHORÁRIOS DISPONÍVEIS (próximos ${slots.length} slots livres):\n${slotsList}\n\nDADOS DO PACIENTE:\n- Nome: ${patient?.name || 'Novo paciente'}\n- Última visita: ${patient?.last_visit || 'Nunca'}\n\nESTADO DA CONVERSA: ${conv.state || 'idle'}\nCONTEXTO: ${JSON.stringify(ctx)}\n\nINSTRUÇÕES:\n1. Responda SEMPRE com JSON válido neste formato exato (sem texto fora do JSON):\n   {\"action\": \"...\", \"message\": \"...\", \"data\": {}}\n\n2. ACTIONS:\n   - reply_only         → só responder\n   - update_state       → mudar estado (data obrigatório: {state, context})\n   - book_appointment   → agendar (data obrigatório: {slot_index: 0-${slots.length-1}, service: \"...\"})\n   - cancel_appointment → cancelar agendamento ativo\n\n3. FLUXO:\n   idle → identifying (pedir nome se novo) → scheduling (mostrar slots) → book_appointment\n\n4. REGRAS:\n   - Use APENAS os horários listados acima\n   - Se não houver horários: informe e peça para tentar amanhã\n   - Fora do escopo: \"Para isso fale com a recepção 😊\"\n   - Tom: informal, simpático, objetivo, português BR\n   - Use emojis com moderação (✅ 📅 ⏰ 😊)\n   - Ao confirmar agendamento: inclua nome, serviço, data e hora`;\n\nreturn [{\n  json: {\n    systemPrompt,\n    userMessage: parsed.text,\n    phone: parsed.phone,\n    session: parsed.session,\n    slots,\n    patient,\n    conv,\n    ctx,\n    clinicId: slots[0]?.clinic_id || conv.clinic_id || null\n  }\n}];"
+      },
+      "id": "a1b2c3d4-0006-0006-0006-000000000006",
+      "name": "Montar contexto Claude",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [900, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "x-api-key", "value": "={{ $credentials.httpHeaderAuth.value }}" },
+            { "name": "anthropic-version", "value": "2023-06-01" },
+            { "name": "content-type", "value": "application/json" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"claude-sonnet-4-6\",\n  \"max_tokens\": 512,\n  \"system\": {{ JSON.stringify($json.systemPrompt) }},\n  \"messages\": [{ \"role\": \"user\", \"content\": {{ JSON.stringify($json.userMessage) }} }]\n}",
+        "options": {}
+      },
+      "id": "a1b2c3d4-0007-0007-0007-000000000007",
+      "name": "Claude API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [1120, 300],
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "Anthropic API Key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const rawText = $input.first().json?.content?.[0]?.text || '{}';\nconst ctx = $('Montar contexto Claude').item.json;\n\nlet resp;\ntry {\n  const clean = rawText.replace(/```json\\s*/g,'').replace(/```\\s*/g,'').trim();\n  resp = JSON.parse(clean);\n} catch(e) {\n  resp = { action: 'reply_only', message: 'Desculpe, tive um probleminha aqui. Pode repetir? 😅', data: {} };\n}\n\nreturn [{\n  json: {\n    action:   resp.action  || 'reply_only',\n    message:  resp.message || '',\n    data:     resp.data    || {},\n    phone:    ctx.phone,\n    session:  ctx.session,\n    slots:    ctx.slots,\n    patient:  ctx.patient,\n    conv:     ctx.conv,\n    clinicId: ctx.clinicId\n  }\n}];"
+      },
+      "id": "a1b2c3d4-0008-0008-0008-000000000008",
+      "name": "Parsear Claude",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1340, 300]
+    },
+    {
+      "parameters": {
+        "mode": "expression",
+        "output": "={{ $json.action }}",
+        "rules": {
+          "values": [
+            { "outputKey": "book",         "value": "book_appointment" },
+            { "outputKey": "cancel",        "value": "cancel_appointment" },
+            { "outputKey": "update_state",  "value": "update_state" }
+          ]
+        },
+        "fallbackOutput": "none"
+      },
+      "id": "a1b2c3d4-0009-0009-0009-000000000009",
+      "name": "Roteador",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3,
+      "position": [1560, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Preparar agendamento\nconst item = $input.first().json;\nconst slotIndex = item.data?.slot_index ?? 0;\nconst slot = item.slots[slotIndex];\nconst service = item.data?.service || 'Consulta clínica';\n\nif (!slot) {\n  return [{ json: { ...item, error: 'Slot inválido', slot: null } }];\n}\n\nreturn [{ json: { ...item, selectedSlot: slot, service } }];"
+      },
+      "id": "a1b2c3d4-0010-0010-0010-000000000010",
+      "name": "Prep Agendamento",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1780, 160]
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "tableId": "patients",
+        "conflictColumns": "clinic_id,phone",
+        "fieldsUi": {
+          "fieldValues": [
+            { "fieldId": "clinic_id", "fieldValue": "={{ $json.clinicId }}" },
+            { "fieldId": "phone",     "fieldValue": "={{ $json.phone }}" },
+            { "fieldId": "name",      "fieldValue": "={{ $json.patient?.name || $json.ctx?.patient_name || 'Paciente' }}" },
+            { "fieldId": "status",    "fieldValue": "ativo" }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a1b2c3d4-0011-0011-0011-000000000011",
+      "name": "Upsert Paciente",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [2000, 80],
+      "credentials": {
+        "supabaseApi": {
+          "name": "Supabase Auton"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "tableId": "appointments",
+        "fieldsUi": {
+          "fieldValues": [
+            { "fieldId": "clinic_id",   "fieldValue": "={{ $('Prep Agendamento').item.json.clinicId }}" },
+            { "fieldId": "patient_id",  "fieldValue": "={{ $json[0]?.id }}" },
+            { "fieldId": "slot_id",     "fieldValue": "={{ $('Prep Agendamento').item.json.selectedSlot.id }}" },
+            { "fieldId": "service",     "fieldValue": "={{ $('Prep Agendamento').item.json.service }}" },
+            { "fieldId": "status",      "fieldValue": "agendado" }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a1b2c3d4-0012-0012-0012-000000000012",
+      "name": "Criar Appointment",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [2000, 220],
+      "credentials": {
+        "supabaseApi": {
+          "name": "Supabase Auton"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "tableId": "slots",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id",
+              "keyValue": "={{ $('Prep Agendamento').item.json.selectedSlot.id }}",
+              "condition": "eq"
+            }
+          ]
+        },
+        "fieldsUi": {
+          "fieldValues": [
+            { "fieldId": "is_available", "fieldValue": "false" }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a1b2c3d4-0013-0013-0013-000000000013",
+      "name": "Bloquear Slot",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [2000, 360],
+      "credentials": {
+        "supabaseApi": {
+          "name": "Supabase Auton"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "tableId": "conversations",
+        "conflictColumns": "clinic_id,patient_phone",
+        "fieldsUi": {
+          "fieldValues": [
+            { "fieldId": "clinic_id",     "fieldValue": "={{ $json.clinicId }}" },
+            { "fieldId": "patient_phone", "fieldValue": "={{ $json.phone }}" },
+            { "fieldId": "state",         "fieldValue": "={{ $json.data?.state || 'idle' }}" },
+            { "fieldId": "context",       "fieldValue": "={{ JSON.stringify($json.data?.context || {}) }}" }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a1b2c3d4-0014-0014-0014-000000000014",
+      "name": "Atualizar Conversa",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [1780, 440],
+      "credentials": {
+        "supabaseApi": {
+          "name": "Supabase Auton"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=http://SEU_VPS_IP:3000/api/sendText",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "X-Api-Key", "value": "WAHA_API_KEY_AQUI" },
+            { "name": "Content-Type", "value": "application/json" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"session\": {{ JSON.stringify($('Parsear Claude').item.json.session) }},\n  \"chatId\": \"{{ $('Parsear Claude').item.json.phone }}@c.us\",\n  \"text\": {{ JSON.stringify($('Parsear Claude').item.json.message) }}\n}",
+        "options": {}
+      },
+      "id": "a1b2c3d4-0015-0015-0015-000000000015",
+      "name": "Enviar WAHA",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [2240, 300]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={ \"ok\": true }"
+      },
+      "id": "a1b2c3d4-0016-0016-0016-000000000016",
+      "name": "Responder 200",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [2460, 300]
+    }
+  ],
+  "connections": {
+    "Webhook WAHA": {
+      "main": [[{ "node": "Parsear mensagem", "type": "main", "index": 0 }]]
+    },
+    "Parsear mensagem": {
+      "main": [[
+        { "node": "Buscar conversa", "type": "main", "index": 0 },
+        { "node": "Buscar paciente", "type": "main", "index": 0 },
+        { "node": "Buscar slots",    "type": "main", "index": 0 }
+      ]]
+    },
+    "Buscar conversa": { "main": [[{ "node": "Montar contexto Claude", "type": "main", "index": 0 }]] },
+    "Buscar paciente": { "main": [[{ "node": "Montar contexto Claude", "type": "main", "index": 0 }]] },
+    "Buscar slots":    { "main": [[{ "node": "Montar contexto Claude", "type": "main", "index": 0 }]] },
+    "Montar contexto Claude": { "main": [[{ "node": "Claude API", "type": "main", "index": 0 }]] },
+    "Claude API":             { "main": [[{ "node": "Parsear Claude", "type": "main", "index": 0 }]] },
+    "Parsear Claude":         { "main": [[{ "node": "Roteador",      "type": "main", "index": 0 }]] },
+    "Roteador": {
+      "book":         [[{ "node": "Prep Agendamento",   "type": "main", "index": 0 }]],
+      "update_state": [[{ "node": "Atualizar Conversa", "type": "main", "index": 0 }]],
+      "none":         [[{ "node": "Enviar WAHA",        "type": "main", "index": 0 }]]
+    },
+    "Prep Agendamento":  { "main": [[{ "node": "Upsert Paciente",   "type": "main", "index": 0 }]] },
+    "Upsert Paciente":   { "main": [[{ "node": "Criar Appointment", "type": "main", "index": 0 }]] },
+    "Criar Appointment": { "main": [[{ "node": "Bloquear Slot",     "type": "main", "index": 0 }]] },
+    "Bloquear Slot":     { "main": [[{ "node": "Enviar WAHA",       "type": "main", "index": 0 }]] },
+    "Atualizar Conversa":{ "main": [[{ "node": "Enviar WAHA",       "type": "main", "index": 0 }]] },
+    "Enviar WAHA":       { "main": [[{ "node": "Responder 200",     "type": "main", "index": 0 }]] }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true
+  },
+  "meta": {
+    "instanceId": "auton-v1"
+  }
+}
